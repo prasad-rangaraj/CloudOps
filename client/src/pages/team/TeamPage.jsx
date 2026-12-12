@@ -116,8 +116,8 @@ export const TeamPage = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Team & Access Control</h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <h1 className="text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">Team & Access Control</h1>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
             Manage members, roles, and invitations for {activeWorkspace?.name}
           </p>
         </div>
@@ -141,16 +141,16 @@ export const TeamPage = () => {
         <div className="lg:col-span-2 space-y-6">
           {/* Members List */}
           <div className="cloud-card overflow-hidden">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1F2A44] px-5 py-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[white/[0.08]] px-5 py-4">
               <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-[#2563EB]" />
-                <h2 className="text-sm font-semibold text-white">
+                <Users className="h-4 w-4 text-[#0A66FF]" />
+                <h2 className="text-sm font-semibold text-zinc-900 dark:text-white">
                   Workspace Members ({members.length})
                 </h2>
               </div>
 
               <div className="relative w-full sm:w-64">
-                <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-500" />
+                <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-zinc-500" />
                 <input
                   type="text"
                   value={search}
@@ -166,7 +166,7 @@ export const TeamPage = () => {
                 <LoadingSkeleton rows={4} />
               </div>
             ) : (
-              <div className="divide-y divide-[#1F2A44]">
+              <div className="divide-y divide-[white/[0.08]]">
                 {members.map((member) => {
                   const isOwner = member.role === 'owner';
                   const isSelf = member.user._id === user?._id;
@@ -185,18 +185,18 @@ export const TeamPage = () => {
                         <Avatar name={member.user.name} src={member.user.avatar} size="md" />
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <p className="truncate text-sm font-semibold text-white">
+                            <p className="truncate text-sm font-semibold text-zinc-900 dark:text-white">
                               {member.user.name}
                               {isSelf && (
-                                <span className="ml-1.5 text-[11px] font-normal text-slate-400">
+                                <span className="ml-1.5 text-[11px] font-normal text-zinc-500 dark:text-zinc-400">
                                   (You)
                                 </span>
                               )}
                             </p>
                             <RoleBadge role={member.role} />
                           </div>
-                          <p className="truncate text-xs text-slate-400">{member.user.email}</p>
-                          <p className="text-[11px] text-slate-500 mt-0.5">
+                          <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">{member.user.email}</p>
+                          <p className="text-[11px] text-zinc-500 mt-0.5">
                             Joined {formatDateOnly(member.joinedAt)} · Assigned:{' '}
                             {member.stats?.assignedCount || 0} · Resolved:{' '}
                             {member.stats?.resolvedCount || 0}
@@ -233,7 +233,7 @@ export const TeamPage = () => {
                                 removeMutation.mutate(member.user._id);
                               }
                             }}
-                            className="rounded-lg border border-[#1F2A44] p-1.5 text-slate-400 hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-400"
+                            className="rounded-lg border border-[white/[0.08]] p-1.5 text-zinc-500 dark:text-zinc-400 hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-400"
                             title="Remove member"
                           >
                             <UserMinus className="h-4 w-4" />
@@ -250,18 +250,18 @@ export const TeamPage = () => {
           {/* Pending Invitations */}
           {canManage && (
             <div className="cloud-card overflow-hidden">
-              <div className="border-b border-[#1F2A44] px-5 py-4 flex items-center gap-2">
+              <div className="border-b border-[white/[0.08]] px-5 py-4 flex items-center gap-2">
                 <Link2 className="h-4 w-4 text-emerald-400" />
-                <h2 className="text-sm font-semibold text-white">
+                <h2 className="text-sm font-semibold text-zinc-900 dark:text-white">
                   Pending Invitations ({invitations.length})
                 </h2>
               </div>
               {invitations.length === 0 ? (
-                <p className="px-5 py-6 text-xs text-slate-400">
+                <p className="px-5 py-6 text-xs text-zinc-500 dark:text-zinc-400">
                   No pending invitations. Click &quot;Invite Member&quot; to generate an invite link.
                 </p>
               ) : (
-                <div className="divide-y divide-[#1F2A44]">
+                <div className="divide-y divide-[white/[0.08]]">
                   {invitations.map((inv) => (
                     <div
                       key={inv._id}
@@ -269,17 +269,17 @@ export const TeamPage = () => {
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-medium text-slate-100">{inv.email}</span>
+                          <span className="font-medium text-zinc-900 dark:text-zinc-100">{inv.email}</span>
                           <RoleBadge role={inv.role} />
                         </div>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
+                        <p className="text-[11px] text-zinc-500 mt-0.5">
                           Invited by {inv.invitedBy?.name} · Expires {formatDateOnly(inv.expiresAt)}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => revokeMutation.mutate(inv._id)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-red-500/10 hover:text-red-400"
+                        className="rounded-lg p-1.5 text-zinc-500 dark:text-zinc-400 hover:bg-red-500/10 hover:text-red-400"
                         title="Revoke invitation"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -294,20 +294,20 @@ export const TeamPage = () => {
 
         {/* Member Activity Sidebar */}
         <div className="cloud-card p-5 h-fit">
-          <h2 className="text-sm font-semibold text-white mb-4">Recent Team Activity</h2>
+          <h2 className="text-sm font-semibold text-zinc-900 dark:text-white mb-4">Recent Team Activity</h2>
           {activities.length === 0 ? (
-            <p className="text-xs text-slate-400">No activity recorded yet.</p>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">No activity recorded yet.</p>
           ) : (
             <div className="space-y-3.5 max-h-[480px] overflow-y-auto pr-1">
               {activities.map((act) => (
                 <div key={act._id} className="flex items-start gap-2.5 text-xs">
                   <Avatar name={act.actorId?.name || 'U'} size="xs" className="mt-0.5" />
                   <div>
-                    <p className="text-slate-200 leading-snug">
+                    <p className="text-zinc-800 dark:text-zinc-200 leading-snug">
                       <span className="font-semibold">{act.actorId?.name}</span>{' '}
-                      <span className="text-slate-400">{act.description}</span>
+                      <span className="text-zinc-500 dark:text-zinc-400">{act.description}</span>
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
+                    <p className="text-[11px] text-zinc-500 mt-0.5">
                       {formatRelativeTime(act.createdAt)}
                     </p>
                   </div>
@@ -328,7 +328,7 @@ export const TeamPage = () => {
       >
         <form onSubmit={handleInviteSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
               Invitee Email Address *
             </label>
             <input
@@ -342,7 +342,7 @@ export const TeamPage = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
               Workspace Role *
             </label>
             <select

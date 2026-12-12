@@ -1,5 +1,10 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import env from './env.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const mongoCacheDir = path.resolve(__dirname, '../../node_modules/.cache/mongodb-memory-server');
 
 let memoryServer = null;
 
@@ -16,7 +21,9 @@ export const connectDatabase = async () => {
 
   if (env.useInMemoryDb && env.nodeEnv !== 'production') {
     const { MongoMemoryServer } = await import('mongodb-memory-server');
-    memoryServer = await MongoMemoryServer.create();
+    memoryServer = await MongoMemoryServer.create({
+      binary: { downloadDir: mongoCacheDir },
+    });
     uri = memoryServer.getUri();
     console.log(`[DB] Using in-memory MongoDB instance at ${uri}`);
   }

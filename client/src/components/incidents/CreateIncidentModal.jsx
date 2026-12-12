@@ -142,7 +142,7 @@ export const CreateIncidentModal = ({ isOpen, onClose, initialData = null }) => 
     >
       <form onSubmit={handleSubmit((vals) => mutation.mutate(vals))} className="space-y-4">
         <div>
-          <label className="block text-xs font-medium text-slate-300 mb-1.5">
+          <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
             Incident Title <span className="text-red-400">*</span>
           </label>
           <input
@@ -155,7 +155,7 @@ export const CreateIncidentModal = ({ isOpen, onClose, initialData = null }) => 
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-300 mb-1.5">
+          <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
             Description <span className="text-red-400">*</span>
           </label>
           <textarea
@@ -171,7 +171,7 @@ export const CreateIncidentModal = ({ isOpen, onClose, initialData = null }) => 
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">Priority *</label>
+            <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Priority *</label>
             <select className="cloud-input" {...register('priority')}>
               {INCIDENT_PRIORITIES.map((p) => (
                 <option key={p.value} value={p.value}>
@@ -182,7 +182,7 @@ export const CreateIncidentModal = ({ isOpen, onClose, initialData = null }) => 
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">Category *</label>
+            <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Category *</label>
             <select className="cloud-input" {...register('category')}>
               {INCIDENT_CATEGORIES.map((c) => (
                 <option key={c.value} value={c.value}>
@@ -193,7 +193,7 @@ export const CreateIncidentModal = ({ isOpen, onClose, initialData = null }) => 
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">Environment</label>
+            <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Environment</label>
             <select className="cloud-input" {...register('environment')}>
               {INCIDENT_ENVIRONMENTS.map((env) => (
                 <option key={env.value} value={env.value}>
@@ -206,8 +206,8 @@ export const CreateIncidentModal = ({ isOpen, onClose, initialData = null }) => 
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
-              Assignee {!canAssign && <span className="text-slate-500">(Admins only)</span>}
+            <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+              Assignee {!canAssign && <span className="text-zinc-500">(Admins only)</span>}
             </label>
             <select className="cloud-input" disabled={!canAssign} {...register('assigneeId')}>
               <option value="">Unassigned</option>
@@ -220,17 +220,17 @@ export const CreateIncidentModal = ({ isOpen, onClose, initialData = null }) => 
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">Due Date</label>
+            <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Due Date</label>
             <input type="date" className="cloud-input" {...register('dueDate')} />
           </div>
         </div>
 
         {!isEdit && (
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
-              Attachments <span className="text-slate-500">(optional, up to 5 files, max 5MB)</span>
+            <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+              Attachments <span className="text-zinc-500">(optional, up to 5 files, max 5MB)</span>
             </label>
-            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-[#1F2A44] bg-[#0B1020] px-4 py-3 text-xs text-slate-400 hover:border-[#2563EB] hover:text-slate-200 transition">
+            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-[white/[0.08]] bg-[#F5F5F7] dark:bg-[#0E0F12] px-4 py-3 text-xs text-zinc-500 dark:text-zinc-400 hover:border-[#0A66FF] hover:text-zinc-800 dark:text-zinc-200 transition">
               <Paperclip className="h-4 w-4" />
               <span>Click to attach logs, screenshots, or JSON payloads</span>
               <input
@@ -246,13 +246,13 @@ export const CreateIncidentModal = ({ isOpen, onClose, initialData = null }) => 
                 {files.map((file, idx) => (
                   <span
                     key={`${file.name}-${idx}`}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#1F2A44] bg-[#111827] px-2.5 py-1 text-xs text-slate-300"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[white/[0.08]] bg-[#F2F2F7] dark:bg-[#202227] px-2.5 py-1 text-xs text-zinc-700 dark:text-zinc-300"
                   >
                     <span className="truncate max-w-[160px]">{file.name}</span>
                     <button
                       type="button"
                       onClick={() => setFiles((prev) => prev.filter((_, i) => i !== idx))}
-                      className="text-slate-400 hover:text-red-400"
+                      className="text-zinc-500 dark:text-zinc-400 hover:text-red-400"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -263,7 +263,7 @@ export const CreateIncidentModal = ({ isOpen, onClose, initialData = null }) => 
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-3 border-t border-[#1F2A44] pt-4">
+        <div className="flex items-center justify-end gap-3 border-t border-[white/[0.08]] pt-4">
           <button type="button" onClick={onClose} className="cloud-btn-secondary">
             Cancel
           </button>

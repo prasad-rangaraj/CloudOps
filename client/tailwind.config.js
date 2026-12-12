@@ -1,20 +1,30 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
       colors: {
-        cloud: {
-          bg: '#0B1020',
-          surface: '#151D30',
-          panel: '#111827',
-          border: '#1F2A44',
-          accent: '#2563EB',
-          accentHover: '#1D4ED8',
+        apple: {
+          bg: 'var(--apple-bg)',
+          card: 'var(--apple-card)',
+          elevated: 'var(--apple-surface)',
+          pill: 'var(--apple-pill)',
+          border: 'var(--apple-border)',
+          blue: '#0A66FF',
+          pink: '#EE3170',
+          green: '#22C55E',
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: [
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'SF Pro Display',
+          'Inter',
+          'system-ui',
+          'sans-serif',
+        ],
       },
     },
   },

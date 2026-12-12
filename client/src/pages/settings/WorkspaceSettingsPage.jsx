@@ -79,17 +79,17 @@ export const WorkspaceSettingsPage = () => {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white tracking-tight">Workspace Settings</h1>
-        <p className="text-xs text-slate-400 mt-0.5">
+        <h1 className="text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">Workspace Settings</h1>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
           Configure workspace metadata, role visibility permissions, and incident defaults
         </p>
       </div>
 
       <form onSubmit={handleSave} className="cloud-card p-6 space-y-6">
         <div className="space-y-4">
-          <h2 className="text-sm font-semibold text-white">General Information</h2>
+          <h2 className="text-sm font-semibold text-zinc-900 dark:text-white">General Information</h2>
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
               Workspace Name
             </label>
             <input
@@ -103,7 +103,7 @@ export const WorkspaceSettingsPage = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">Description</label>
+            <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Description</label>
             <textarea
               rows={3}
               value={description}
@@ -114,12 +114,12 @@ export const WorkspaceSettingsPage = () => {
           </div>
         </div>
 
-        <div className="border-t border-[#1F2A44] pt-5 space-y-3">
-          <h2 className="text-sm font-semibold text-white">Member Permissions</h2>
-          <label className="flex items-center justify-between gap-4 rounded-lg border border-[#1F2A44] bg-[#111827] px-4 py-3 text-xs">
+        <div className="border-t border-[white/[0.08]] pt-5 space-y-3">
+          <h2 className="text-sm font-semibold text-zinc-900 dark:text-white">Member Permissions</h2>
+          <label className="flex items-center justify-between gap-4 rounded-lg border border-[white/[0.08]] bg-[#F2F2F7] dark:bg-[#202227] px-4 py-3 text-xs">
             <div>
-              <p className="font-medium text-slate-200">Engineers can view all team incidents</p>
-              <p className="text-slate-400">
+              <p className="font-medium text-zinc-800 dark:text-zinc-200">Engineers can view all team incidents</p>
+              <p className="text-zinc-500 dark:text-zinc-400">
                 When disabled, engineers only see incidents assigned to or reported by them.
               </p>
             </div>
@@ -128,14 +128,14 @@ export const WorkspaceSettingsPage = () => {
               checked={allowEngineersViewAll}
               disabled={!canEdit}
               onChange={(e) => setAllowEngineersViewAll(e.target.checked)}
-              className="h-4 w-4 accent-[#2563EB]"
+              className="h-4 w-4 accent-[#0A66FF]"
             />
           </label>
 
-          <label className="flex items-center justify-between gap-4 rounded-lg border border-[#1F2A44] bg-[#111827] px-4 py-3 text-xs">
+          <label className="flex items-center justify-between gap-4 rounded-lg border border-[white/[0.08]] bg-[#F2F2F7] dark:bg-[#202227] px-4 py-3 text-xs">
             <div>
-              <p className="font-medium text-slate-200">Viewers can view all workspace incidents</p>
-              <p className="text-slate-400">
+              <p className="font-medium text-zinc-800 dark:text-zinc-200">Viewers can view all workspace incidents</p>
+              <p className="text-zinc-500 dark:text-zinc-400">
                 When disabled, viewers can only view incidents they reported.
               </p>
             </div>
@@ -144,30 +144,30 @@ export const WorkspaceSettingsPage = () => {
               checked={allowViewersViewAll}
               disabled={!canEdit}
               onChange={(e) => setAllowViewersViewAll(e.target.checked)}
-              className="h-4 w-4 accent-[#2563EB]"
+              className="h-4 w-4 accent-[#0A66FF]"
             />
           </label>
 
-          <label className="flex items-center justify-between gap-4 rounded-lg border border-[#1F2A44] bg-[#111827] px-4 py-3 text-xs">
+          <label className="flex items-center justify-between gap-4 rounded-lg border border-[white/[0.08]] bg-[#F2F2F7] dark:bg-[#202227] px-4 py-3 text-xs">
             <div>
-              <p className="font-medium text-slate-200">Viewers can add comments</p>
-              <p className="text-slate-400">Allow reporters and viewers to post comments.</p>
+              <p className="font-medium text-zinc-800 dark:text-zinc-200">Viewers can add comments</p>
+              <p className="text-zinc-500 dark:text-zinc-400">Allow reporters and viewers to post comments.</p>
             </div>
             <input
               type="checkbox"
               checked={allowViewersComment}
               disabled={!canEdit}
               onChange={(e) => setAllowViewersComment(e.target.checked)}
-              className="h-4 w-4 accent-[#2563EB]"
+              className="h-4 w-4 accent-[#0A66FF]"
             />
           </label>
         </div>
 
-        <div className="border-t border-[#1F2A44] pt-5 space-y-3">
-          <h2 className="text-sm font-semibold text-white">Default Incident Settings</h2>
+        <div className="border-t border-[white/[0.08]] pt-5 space-y-3">
+          <h2 className="text-sm font-semibold text-zinc-900 dark:text-white">Default Incident Settings</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                 Default Priority
               </label>
               <select
@@ -185,7 +185,7 @@ export const WorkspaceSettingsPage = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                 Default Environment
               </label>
               <select
@@ -205,7 +205,7 @@ export const WorkspaceSettingsPage = () => {
         </div>
 
         {canEdit && (
-          <div className="flex justify-end border-t border-[#1F2A44] pt-4">
+          <div className="flex justify-end border-t border-[white/[0.08]] pt-4">
             <button type="submit" disabled={updateMutation.isPending} className="cloud-btn-primary">
               <Save className="h-4 w-4" />
               {updateMutation.isPending ? 'Saving...' : 'Save Settings'}
@@ -220,7 +220,7 @@ export const WorkspaceSettingsPage = () => {
             <AlertTriangle className="h-5 w-5" />
             <h2 className="text-sm font-semibold">Danger Zone — Delete Workspace</h2>
           </div>
-          <p className="text-xs text-slate-300">
+          <p className="text-xs text-zinc-700 dark:text-zinc-300">
             Deleting <strong>{activeWorkspace?.name}</strong> permanently removes all incidents,
             comments, memberships, invitations, and activity logs. Type the workspace name below to
             confirm.

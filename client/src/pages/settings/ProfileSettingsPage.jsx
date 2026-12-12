@@ -50,23 +50,23 @@ export const ProfileSettingsPage = () => {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white tracking-tight">Profile & Security</h1>
-        <p className="text-xs text-slate-400 mt-0.5">Manage your personal account details</p>
+        <h1 className="text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">Profile & Security</h1>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Manage your personal account details</p>
       </div>
 
       <form onSubmit={handleProfileSave} className="cloud-card p-6 space-y-4">
-        <div className="flex items-center gap-2 text-sm font-semibold text-white">
-          <User className="h-4 w-4 text-[#2563EB]" />
+        <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-white">
+          <User className="h-4 w-4 text-[#0A66FF]" />
           Personal Information
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-300 mb-1.5">Email</label>
+          <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Email</label>
           <input type="email" value={user?.email || ''} disabled className="cloud-input opacity-60" />
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-300 mb-1.5">Full Name</label>
+          <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Full Name</label>
           <input
             type="text"
             value={name}
@@ -77,7 +77,7 @@ export const ProfileSettingsPage = () => {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-300 mb-1.5">Job Title</label>
+          <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Job Title</label>
           <input
             type="text"
             value={jobTitle}
@@ -96,13 +96,13 @@ export const ProfileSettingsPage = () => {
       </form>
 
       <form onSubmit={handlePasswordChange} className="cloud-card p-6 space-y-4">
-        <div className="flex items-center gap-2 text-sm font-semibold text-white">
+        <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-white">
           <KeyRound className="h-4 w-4 text-emerald-400" />
           Change Password
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-300 mb-1.5">
+          <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
             Current Password
           </label>
           <input
@@ -115,7 +115,7 @@ export const ProfileSettingsPage = () => {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-300 mb-1.5">New Password</label>
+          <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">New Password</label>
           <input
             type="password"
             value={newPassword}

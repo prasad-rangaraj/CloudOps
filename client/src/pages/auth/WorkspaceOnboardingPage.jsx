@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { useToast } from '../../context/ToastContext';
 import { workspaceService } from '../../services/workspaceService';
+import { ThemeToggle } from '../../components/common/ThemeToggle';
 
 export const WorkspaceOnboardingPage = () => {
   const { user, logout } = useAuth();
@@ -76,20 +77,21 @@ export const WorkspaceOnboardingPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B1020] px-4 py-10">
+    <div className="min-h-screen bg-[#F5F5F7] dark:bg-[#0E0F12] px-4 py-10">
       <div className="mx-auto max-w-4xl">
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2563EB] text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0A66FF] text-white">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-white">Welcome, {user?.name}</h1>
-              <p className="text-xs text-slate-400">{user?.email}</p>
+              <h1 className="text-xl font-bold text-zinc-900 dark:text-white">Welcome, {user?.name}</h1>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">{user?.email}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             {workspaces.length > 0 && (
               <button
                 type="button"
@@ -117,18 +119,18 @@ export const WorkspaceOnboardingPage = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="cloud-card p-6">
             <div className="flex items-center gap-3 mb-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#2563EB]/15 text-[#2563EB]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0A66FF]/15 text-[#0A66FF]">
                 <Building2 className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-base font-semibold text-white">Create New Workspace</h2>
-                <p className="text-xs text-slate-400">Start an isolated organization as Owner</p>
+                <h2 className="text-base font-semibold text-zinc-900 dark:text-white">Create New Workspace</h2>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">Start an isolated organization as Owner</p>
               </div>
             </div>
 
             <form onSubmit={handleCreate} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Workspace Name *
                 </label>
                 <input
@@ -142,8 +144,8 @@ export const WorkspaceOnboardingPage = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Description <span className="text-slate-500">(optional)</span>
+                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                  Description <span className="text-zinc-500">(optional)</span>
                 </label>
                 <textarea
                   rows={3}
@@ -170,14 +172,14 @@ export const WorkspaceOnboardingPage = () => {
                 <KeyRound className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-base font-semibold text-white">Accept Workspace Invitation</h2>
-                <p className="text-xs text-slate-400">Paste an invite link or token from your admin</p>
+                <h2 className="text-base font-semibold text-zinc-900 dark:text-white">Accept Workspace Invitation</h2>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">Paste an invite link or token from your admin</p>
               </div>
             </div>
 
             <form onSubmit={handleAcceptInvite} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Invitation Link or Token *
                 </label>
                 <textarea
@@ -190,7 +192,7 @@ export const WorkspaceOnboardingPage = () => {
                 />
               </div>
 
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                 Note: You must be signed in with the exact email address ({user?.email}) that was invited.
               </p>
 

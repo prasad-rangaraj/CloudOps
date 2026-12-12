@@ -1,5 +1,8 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { PriorityBadge, RoleBadge, StatusBadge } from '../components/common/Badge';
+import { ThemeToggle } from '../components/common/ThemeToggle';
+import { ThemeProvider } from '../context/ThemeContext';
 import {
   canAssignIncidents,
   canDeleteIncidents,
@@ -33,5 +36,25 @@ describe('Badges & Role Permissions', () => {
     expect(canUpdateIncidentStatus('engineer', incident, 'eng-1')).toBe(true);
     expect(canUpdateIncidentStatus('engineer', incident, 'other-eng')).toBe(false);
     expect(canUpdateIncidentStatus('viewer', incident, 'viewer-1')).toBe(false);
+  });
+
+  it('toggles between dark and light Apple themes and persists preference', async () => {
+    const user = userEvent.setup();
+    localStorage.clear();
+    render(
+      <ThemeProvider>
+        <ThemeToggle />
+      </ThemeProvider>
+    );
+
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    const btn = screen.getByRole('button', { name: /Switch to light theme/i });
+    await user.click(btn);
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(localStorage.getItem('cloudops_theme')).toBe('light');
+
+    await user.click(screen.getByRole('button', { name: /Switch to dark theme/i }));
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(localStorage.getItem('cloudops_theme')).toBe('dark');
   });
 });

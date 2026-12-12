@@ -37,28 +37,28 @@ export const ToastProvider = ({ children }) => {
               : Info;
           const borderClass =
             item.type === 'success'
-              ? 'border-emerald-500/40 bg-[#151D30]'
+              ? 'border-emerald-500/30 bg-[#17181C]/95 backdrop-blur-xl'
               : item.type === 'error'
-              ? 'border-red-500/40 bg-[#151D30]'
-              : 'border-blue-500/40 bg-[#151D30]';
+              ? 'border-[#EE3170]/40 bg-[#17181C]/95 backdrop-blur-xl'
+              : 'border-white/[0.1] bg-[#17181C]/95 backdrop-blur-xl';
           const iconColor =
             item.type === 'success'
               ? 'text-emerald-400'
               : item.type === 'error'
-              ? 'text-red-400'
-              : 'text-blue-400';
+              ? 'text-[#FF5C93]'
+              : 'text-[#0A66FF]';
 
           return (
             <div
               key={item.id}
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border ${borderClass} px-4 py-3 shadow-xl text-sm text-slate-100`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-xl border ${borderClass} px-4 py-3 shadow-xl text-sm text-zinc-100`}
             >
               <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${iconColor}`} />
               <span className="flex-1 leading-snug">{item.message}</span>
               <button
                 type="button"
                 onClick={() => removeToast(item.id)}
-                className="text-slate-400 hover:text-slate-200"
+                className="text-zinc-400 hover:text-zinc-200"
                 aria-label="Close notification"
               >
                 <X className="h-4 w-4" />

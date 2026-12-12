@@ -126,8 +126,8 @@ export const IncidentsPage = () => {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Incidents</h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <h1 className="text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">Incidents</h1>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
             Track, triage, assign, and resolve technical issues across your workspace
           </p>
         </div>
@@ -151,7 +151,7 @@ export const IncidentsPage = () => {
       {/* Filter Bar */}
       <div className="cloud-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div className="relative lg:col-span-2">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-500" />
           <input
             type="text"
             value={search}
@@ -270,7 +270,7 @@ export const IncidentsPage = () => {
           <>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#1F2A44] bg-[#111827] text-slate-400">
+                <thead className="border-b border-[white/[0.08]] bg-[#F2F2F7] dark:bg-[#202227] text-zinc-500 dark:text-zinc-400">
                   <tr>
                     <th className="px-4 py-3 font-medium">ID</th>
                     <th className="px-4 py-3 font-medium">Title</th>
@@ -282,19 +282,19 @@ export const IncidentsPage = () => {
                     <th className="px-4 py-3 font-medium text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1F2A44]">
+                <tbody className="divide-y divide-[white/[0.08]]">
                   {incidents.map((inc) => (
                     <tr
                       key={inc._id}
                       onClick={() => navigate(`/incidents/${inc._id}`)}
-                      className="cursor-pointer hover:bg-[#1E293B]/45 transition"
+                      className="cursor-pointer hover:bg-[white/[0.06]]/45 transition"
                     >
                       <td className="px-4 py-3.5 font-mono font-semibold text-blue-400 whitespace-nowrap">
                         {inc.incidentNumber}
                       </td>
                       <td className="px-4 py-3.5 max-w-[260px]">
-                        <p className="truncate font-medium text-slate-100">{inc.title}</p>
-                        <p className="text-[11px] text-slate-500 capitalize">
+                        <p className="truncate font-medium text-zinc-900 dark:text-zinc-100">{inc.title}</p>
+                        <p className="text-[11px] text-zinc-500 capitalize">
                           {inc.category} · {inc.environment}
                         </p>
                       </td>
@@ -304,13 +304,13 @@ export const IncidentsPage = () => {
                       <td className="px-4 py-3.5 whitespace-nowrap">
                         <StatusBadge status={inc.status} />
                       </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap text-slate-300">
-                        {inc.assigneeId?.name || <span className="text-slate-500">Unassigned</span>}
+                      <td className="px-4 py-3.5 whitespace-nowrap text-zinc-700 dark:text-zinc-300">
+                        {inc.assigneeId?.name || <span className="text-zinc-500">Unassigned</span>}
                       </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap text-slate-300">
+                      <td className="px-4 py-3.5 whitespace-nowrap text-zinc-700 dark:text-zinc-300">
                         {inc.reporterId?.name || '—'}
                       </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap text-slate-400">
+                      <td className="px-4 py-3.5 whitespace-nowrap text-zinc-500 dark:text-zinc-400">
                         {formatDateTime(inc.createdAt)}
                       </td>
                       <td
@@ -321,7 +321,7 @@ export const IncidentsPage = () => {
                           <button
                             type="button"
                             onClick={() => navigate(`/incidents/${inc._id}`)}
-                            className="rounded-md p-1.5 text-slate-400 hover:bg-[#1E293B] hover:text-white"
+                            className="rounded-md p-1.5 text-zinc-500 dark:text-zinc-400 hover:bg-[white/[0.06]] hover:text-white"
                             title="View incident"
                           >
                             <Eye className="h-4 w-4" />
@@ -330,7 +330,7 @@ export const IncidentsPage = () => {
                             <button
                               type="button"
                               onClick={() => setEditingIncident(inc)}
-                              className="rounded-md p-1.5 text-slate-400 hover:bg-[#1E293B] hover:text-blue-400"
+                              className="rounded-md p-1.5 text-zinc-500 dark:text-zinc-400 hover:bg-[white/[0.06]] hover:text-blue-400"
                               title="Edit incident"
                             >
                               <Edit3 className="h-4 w-4" />
@@ -344,7 +344,7 @@ export const IncidentsPage = () => {
                                   deleteMutation.mutate(inc._id);
                                 }
                               }}
-                              className="rounded-md p-1.5 text-slate-400 hover:bg-red-500/10 hover:text-red-400"
+                              className="rounded-md p-1.5 text-zinc-500 dark:text-zinc-400 hover:bg-red-500/10 hover:text-red-400"
                               title="Delete incident"
                             >
                               <Trash2 className="h-4 w-4" />

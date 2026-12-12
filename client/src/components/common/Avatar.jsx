@@ -13,14 +13,14 @@ export const Avatar = ({ name, src, size = 'md', className = '' }) => {
       <img
         src={src}
         alt={name}
-        className={`${sizes[size]} rounded-full object-cover border border-[#1F2A44] ${className}`}
+        className={`${sizes[size]} rounded-full object-cover border border-[white/[0.08]] ${className}`}
       />
     );
   }
 
   return (
     <div
-      className={`${sizes[size]} inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#2563EB] to-indigo-600 font-semibold text-white shrink-0 ${className}`}
+      className={`${sizes[size]} inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#0A66FF] to-indigo-600 font-semibold text-white shrink-0 ${className}`}
       title={name}
     >
       {getInitials(name)}
