@@ -1,0 +1,12 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: cloudops-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - cloudops_mongo_data:/data/db
+
+volumes:
+  cloudops_mongo_data:

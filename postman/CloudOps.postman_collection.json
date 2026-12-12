@@ -1,0 +1,123 @@
+{
+  "info": {
+    "name": "CloudOps API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "REST API collection for CloudOps Multi-User Incident & Issue Management Platform"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "workspaceId", "value": "" },
+    { "key": "incidentId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Auth - Register",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Prasad Rangaraj\",\n  \"email\": \"prasad@example.com\",\n  \"password\": \"Password123!\",\n  \"jobTitle\": \"Cloud Operations Engineer\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"sanjay@cloudops.dev\",\n  \"password\": \"Password123!\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Workspaces - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Engineering Team\",\n  \"description\": \"Production SRE workspace\"\n}"
+        },
+        "url": "{{baseUrl}}/workspaces"
+      }
+    },
+    {
+      "name": "Workspaces - List Mine",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/workspaces"
+      }
+    },
+    {
+      "name": "Incidents - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"API response failure\",\n  \"description\": \"Checkout endpoint returning 502 errors\",\n  \"category\": \"backend\",\n  \"priority\": \"critical\",\n  \"environment\": \"production\"\n}"
+        },
+        "url": "{{baseUrl}}/workspaces/{{workspaceId}}/incidents"
+      }
+    },
+    {
+      "name": "Incidents - List & Filter",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/workspaces/{{workspaceId}}/incidents?status=open&priority=critical&page=1&limit=10"
+      }
+    },
+    {
+      "name": "Incidents - Add Comment",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"content\": \"Investigating upstream proxy timeout logs.\"\n}"
+        },
+        "url": "{{baseUrl}}/incidents/{{incidentId}}/comments"
+      }
+    },
+    {
+      "name": "Analytics - Workspace Overview",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/workspaces/{{workspaceId}}/analytics"
+      }
+    },
+    {
+      "name": "Notifications - List",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/notifications"
+      }
+    }
+  ]
+}

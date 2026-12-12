@@ -1,0 +1,57 @@
+# CloudOps Testing Report
+
+## Testing Stack
+
+- **Backend Unit, API & WebSocket Integration Tests**: Vitest + Supertest + `mongodb-memory-server` + `socket.io-client`
+- **Frontend Component & Permission Tests**: Vitest + React Testing Library + `@testing-library/jest-dom`
+- **Manual / API Collection**: Postman (`postman/CloudOps.postman_collection.json`)
+
+## Automated Test Suites
+
+### Backend (`server/tests/`)
+
+1. **`auth.test.js` (4 tests)**
+   - Valid user registration returns `201`, JWT token, and strips `password`.
+   - Duplicate email registration returns `409 Conflict`.
+   - Incorrect password login returns `401 Unauthorized`.
+   - `/api/auth/me` blocks unauthenticated requests (`401`) and returns user profile with valid Bearer token (`200`).
+2. **`workspace.test.js` (2 tests)**
+   - Creating a workspace assigns `owner` membership; cross-tenant access by non-members is blocked (`403`).
+   - Invitation token creation, acceptance, role promotion, and `403` enforcement when non-admin attempts to invite.
+3. **`incident.test.js` (2 tests)**
+   - Atomic sequential incident numbers (`INC-0001`, `INC-0002`), query filtering (`priority=critical`), and invalid ObjectId rejection (`400`).
+   - Role enforcement: `viewer` receives `403` when attempting to update status or delete an incident; `owner` succeeds (`200`).
+4. **`workflow.e2e.test.js` (1 end-to-end test)**
+   - Full 11-step multi-user collaboration test:
+     User A registers → creates workspace → invites User B → User B registers & accepts invite → User A creates incident → User A assigns to User B → User B receives notification → User B comments → User B moves to `in_progress` → User B resolves with summary → User A verifies resolved state, activity timeline, and analytics KPIs.
+5. **`analytics-socket.test.js` (2 tests)**
+   - Analytics KPIs & resolution rate calculation, CSV export endpoint, profile update, `/api/health`.
+   - Socket.IO handshake authentication, authorized `workspace:join`, and unauthorized `workspace:join` rejection.
+
+### Frontend (`client/src/test/`)
+
+1. **`LoginPage.test.jsx` (2 tests)**
+   - Form rendering, password visibility toggle, quick demo credential population, and Zod validation feedback on empty submission.
+2. **`RegisterPage.test.jsx` (1 test)**
+   - Client-side validation for minimum name length and minimum password length.
+3. **`BadgePermissions.test.jsx` (2 tests)**
+   - Status/Priority/Role badge rendering and RBAC permission utility checks across `owner`, `admin`, `engineer`, and `viewer` roles.
+
+## Known Limitations
+
+1. **Email Delivery**: Invitations generate shareable copyable links (`inviteUrl`) rather than sending automated SMTP emails (and password reset via email is disabled in local mode).
+2. **Local File Storage**: Incident attachments are stored on local disk (`server/uploads/`); production deployments on ephemeral filesystems should swap Multer disk storage for S3-compatible object storage.
+3. **In-Memory Dev Mode**: When `USE_IN_MEMORY_DB=true`, data resets on server restart; set `USE_IN_MEMORY_DB=false` with MongoDB Docker or MongoDB Atlas for persistent storage.
+
+## How to Run Tests
+
+```bash
+# Run backend tests
+npm run test:server
+
+# Run frontend tests
+npm run test:client
+
+# Run all suites
+npm test
+```
