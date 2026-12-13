@@ -39,9 +39,9 @@ const addPresence = (workspaceId, user, socketId) => {
 
 const removePresence = (workspaceId, userId, socketId) => {
   const membersMap = workspacePresence.get(workspaceId);
-  if (!membersMap) return;
+  if (!membersMap) return false;
   const entry = membersMap.get(userId);
-  if (!entry) return;
+  if (!entry) return false;
   entry.sockets.delete(socketId);
   if (entry.sockets.size === 0) {
     membersMap.delete(userId);
@@ -49,6 +49,7 @@ const removePresence = (workspaceId, userId, socketId) => {
   if (membersMap.size === 0) {
     workspacePresence.delete(workspaceId);
   }
+  return true;
 };
 
 export const initSocketServer = (httpServer) => {
@@ -67,7 +68,7 @@ export const initSocketServer = (httpServer) => {
       }
 
       const decoded = verifyAuthToken(token);
-      if (!decoded?.sub || !mongoose.Types.ObjectId.isValid(decoded.sub)) {
+      if (typeof decoded?.sub !== 'string' || !mongoose.Types.ObjectId.isValid(decoded.sub)) {
         return next(new Error('Invalid token'));
       }
 
@@ -124,30 +125,57 @@ export const initSocketServer = (httpServer) => {
     });
 
     socket.on('workspace:leave', (workspaceId) => {
-      if (!workspaceId) return;
+      if (!workspaceId || !socket.joinedWorkspaces.has(workspaceId)) return;
       const room = `workspace:${workspaceId}`;
       socket.leave(room);
       socket.joinedWorkspaces.delete(workspaceId);
-      removePresence(workspaceId, userId, socket.id);
-      ioInstance.to(room).emit('workspace:presence', {
-        workspaceId,
-        onlineUsers: getPresenceSnapshot(workspaceId),
-      });
+      if (removePresence(workspaceId, userId, socket.id)) {
+        ioInstance.to(room).emit('workspace:presence', {
+          workspaceId,
+          onlineUsers: getPresenceSnapshot(workspaceId),
+        });
+      }
     });
 
     socket.on('disconnect', () => {
       for (const workspaceId of socket.joinedWorkspaces) {
-        removePresence(workspaceId, userId, socket.id);
-        ioInstance.to(`workspace:${workspaceId}`).emit('workspace:presence', {
-          workspaceId,
-          onlineUsers: getPresenceSnapshot(workspaceId),
-        });
+        if (removePresence(workspaceId, userId, socket.id)) {
+          ioInstance.to(`workspace:${workspaceId}`).emit('workspace:presence', {
+            workspaceId,
+            onlineUsers: getPresenceSnapshot(workspaceId),
+          });
+        }
       }
       socket.joinedWorkspaces.clear();
     });
   });
 
   return ioInstance;
+};
+
+export const kickUserFromWorkspace = async (userId, workspaceId) => {
+  if (!ioInstance || !userId || !workspaceId) return;
+  const uid = userId.toString();
+  const wsId = workspaceId.toString();
+  const room = `workspace:${wsId}`;
+
+  const userSockets = await ioInstance.in(`user:${uid}`).fetchSockets();
+  let removedAny = false;
+  for (const sock of userSockets) {
+    sock.leave(room);
+    sock.joinedWorkspaces?.delete(wsId);
+    if (removePresence(wsId, uid, sock.id)) {
+      removedAny = true;
+    }
+  }
+
+  ioInstance.to(`user:${uid}`).emit('workspace:revoked', { workspaceId: wsId });
+  if (removedAny) {
+    ioInstance.to(room).emit('workspace:presence', {
+      workspaceId: wsId,
+      onlineUsers: getPresenceSnapshot(wsId),
+    });
+  }
 };
 
 export const emitToWorkspace = (workspaceId, event, payload) => {

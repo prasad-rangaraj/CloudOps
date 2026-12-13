@@ -1,7 +1,7 @@
 import Activity from '../models/Activity.js';
 import Incident from '../models/Incident.js';
 import Membership from '../models/Membership.js';
-import { buildIncidentVisibilityFilter } from './incidentService.js';
+import { buildIncidentVisibilityFilter } from '../utils/incidentPolicy.js';
 
 export const getWorkspaceAnalytics = async ({ workspace, membership, userId }) => {
   const visibilityFilter = buildIncidentVisibilityFilter({ workspace, membership, userId });

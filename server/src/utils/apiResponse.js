@@ -21,3 +21,9 @@ export const sendError = (res, { statusCode = 500, message = 'Internal server er
   }
   return res.status(statusCode).json(payload);
 };
+
+export const sendCsv = (res, { filename, csv }) => {
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  return res.status(200).send(csv);
+};

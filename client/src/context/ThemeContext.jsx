@@ -5,17 +5,13 @@ const ThemeContext = createContext(null);
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
     const saved = localStorage.getItem('cloudops_theme');
-    return saved === 'light' || saved === 'dark' ? saved : 'light';
+    if (saved === 'light' || saved === 'dark') return saved;
+    const attr = document.documentElement.getAttribute('data-theme');
+    return attr === 'dark' || attr === 'light' ? attr : 'light';
   });
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.setAttribute('data-theme', theme);
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+    document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('cloudops_theme', theme);
   }, [theme]);
 

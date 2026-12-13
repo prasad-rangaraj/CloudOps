@@ -76,6 +76,38 @@ describe('Analytics, CSV Export, Settings & Socket.IO Room Security', () => {
     const healthRes = await request(app).get('/api/health');
     expect(healthRes.status).toBe(200);
     expect(healthRes.body.data.status).toBe('ok');
+
+    // Non-owner admin cannot delete workspace; owner can
+    const adminRes = await request(app).post('/api/auth/register').send({
+      name: 'Admin User',
+      email: 'admin.analytics@example.com',
+      password: 'Password123!',
+    });
+    const adminToken = adminRes.body.data.token;
+
+    const inviteAdmin = await request(app)
+      .post(`/api/workspaces/${workspaceId}/invitations`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ email: 'admin.analytics@example.com', role: 'admin' });
+    await request(app)
+      .post('/api/invitations/accept')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ token: inviteAdmin.body.data.inviteToken });
+
+    const forbiddenDelete = await request(app)
+      .delete(`/api/workspaces/${workspaceId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(forbiddenDelete.status).toBe(403);
+
+    const ownerDelete = await request(app)
+      .delete(`/api/workspaces/${workspaceId}`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(ownerDelete.status).toBe(200);
+
+    const afterDelete = await request(app)
+      .get(`/api/workspaces/${workspaceId}`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(afterDelete.status).toBe(404);
   });
 
   it('allows workspace members to join Socket.IO rooms and blocks unauthorized users', async () => {
@@ -130,6 +162,87 @@ describe('Analytics, CSV Export, Settings & Socket.IO Room Security', () => {
 
     ownerSocket.disconnect();
     outsiderSocket.disconnect();
+    await new Promise((resolve) => httpServer.close(resolve));
+  });
+
+  it('evicts a removed member from live Socket.IO workspace rooms immediately', async () => {
+    const ownerRes = await request(app).post('/api/auth/register').send({
+      name: 'Owner Kick',
+      email: 'owner.kick@example.com',
+      password: 'Password123!',
+    });
+    const engRes = await request(app).post('/api/auth/register').send({
+      name: 'Engineer Kick',
+      email: 'eng.kick@example.com',
+      password: 'Password123!',
+    });
+
+    const ownerToken = ownerRes.body.data.token;
+    const engToken = engRes.body.data.token;
+    const engId = engRes.body.data.user._id;
+
+    const wsRes = await request(app)
+      .post('/api/workspaces')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Revocation Lab' });
+    const workspaceId = wsRes.body.data.workspace._id;
+
+    const invRes = await request(app)
+      .post(`/api/workspaces/${workspaceId}/invitations`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ email: 'eng.kick@example.com', role: 'engineer' });
+
+    await request(app)
+      .post('/api/invitations/accept')
+      .set('Authorization', `Bearer ${engToken}`)
+      .send({ token: invRes.body.data.inviteToken });
+
+    const httpServer = http.createServer(app);
+    initSocketServer(httpServer);
+    await new Promise((resolve) => httpServer.listen(0, '127.0.0.1', resolve));
+    const url = `http://127.0.0.1:${httpServer.address().port}`;
+
+    const engSocket = ioClient(url, { auth: { token: engToken }, transports: ['websocket'] });
+    await new Promise((resolve) => engSocket.on('connect', resolve));
+
+    const joinAck = await new Promise((resolve) => {
+      engSocket.emit('workspace:join', workspaceId, resolve);
+    });
+    expect(joinAck.success).toBe(true);
+
+    const revokedPromise = new Promise((resolve) => {
+      engSocket.once('workspace:revoked', resolve);
+    });
+
+    let leakedIncident = false;
+    engSocket.on('incident:created', () => {
+      leakedIncident = true;
+    });
+
+    // Remove engineer while socket is connected
+    const removeRes = await request(app)
+      .delete(`/api/workspaces/${workspaceId}/members/${engId}`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(removeRes.status).toBe(200);
+
+    const revokedPayload = await revokedPromise;
+    expect(revokedPayload.workspaceId).toBe(workspaceId);
+
+    // Owner creates an incident after removal — removed engineer must NOT receive it
+    await request(app)
+      .post(`/api/workspaces/${workspaceId}/incidents`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({
+        title: 'Secret internal incident',
+        description: 'Should never stream to removed member',
+        category: 'security',
+        priority: 'critical',
+      });
+
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(leakedIncident).toBe(false);
+
+    engSocket.disconnect();
     await new Promise((resolve) => httpServer.close(resolve));
   });
 });

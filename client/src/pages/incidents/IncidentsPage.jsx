@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
@@ -19,6 +19,7 @@ import { PriorityBadge, StatusBadge } from '../../components/common/Badge';
 import { Pagination } from '../../components/common/Pagination';
 import { LoadingSkeleton } from '../../components/common/LoadingSkeleton';
 import { EmptyState } from '../../components/common/EmptyState';
+import { Modal } from '../../components/common/Modal';
 import { CreateIncidentModal } from '../../components/incidents/CreateIncidentModal';
 import {
   INCIDENT_CATEGORIES,
@@ -37,29 +38,40 @@ export const IncidentsPage = () => {
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [search, setSearch] = useState(searchParams.get('search') || '');
-  const [status, setStatus] = useState(searchParams.get('status') || 'all');
-  const [priority, setPriority] = useState(searchParams.get('priority') || 'all');
-  const [category, setCategory] = useState(searchParams.get('category') || 'all');
-  const [environment, setEnvironment] = useState(searchParams.get('environment') || 'all');
-  const [assigneeId, setAssigneeId] = useState(searchParams.get('assigneeId') || 'all');
-  const [sortBy, setSortBy] = useState(searchParams.get('sortBy') || 'createdAt');
-  const [sortOrder, setSortOrder] = useState(searchParams.get('sortOrder') || 'desc');
-  const [page, setPage] = useState(Number(searchParams.get('page')) || 1);
+  // URL searchParams are the single source of truth for filters, sorting, and pagination
+  const urlSearch = searchParams.get('search') || '';
+  const status = searchParams.get('status') || 'all';
+  const priority = searchParams.get('priority') || 'all';
+  const category = searchParams.get('category') || 'all';
+  const environment = searchParams.get('environment') || 'all';
+  const assigneeId = searchParams.get('assigneeId') || 'all';
+  const sortBy = searchParams.get('sortBy') || 'createdAt';
+  const sortOrder = searchParams.get('sortOrder') || 'desc';
+  const page = Math.max(1, Number(searchParams.get('page')) || 1);
+
+  const [searchInput, setSearchInput] = useState(urlSearch);
   const [editingIncident, setEditingIncident] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
-  const debouncedSearch = useDebounce(search, 300);
+  const debouncedSearch = useDebounce(searchInput, 300);
 
+  // Sync URL search param into input when navigated externally (e.g. header search)
   useEffect(() => {
-    setStatus(searchParams.get('status') || 'all');
-    setPriority(searchParams.get('priority') || 'all');
-    setCategory(searchParams.get('category') || 'all');
-    setEnvironment(searchParams.get('environment') || 'all');
-    setAssigneeId(searchParams.get('assigneeId') || 'all');
-    if (searchParams.get('search') !== null) {
-      setSearch(searchParams.get('search') || '');
+    setSearchInput(urlSearch);
+  }, [urlSearch]);
+
+  // Write debounced search to URL when it differs from current URL value
+  useEffect(() => {
+    if (debouncedSearch === urlSearch) return;
+    const next = new URLSearchParams(searchParams);
+    if (!debouncedSearch.trim()) {
+      next.delete('search');
+    } else {
+      next.set('search', debouncedSearch.trim());
     }
-  }, [searchParams]);
+    next.set('page', '1');
+    setSearchParams(next, { replace: true });
+  }, [debouncedSearch, urlSearch, searchParams, setSearchParams]);
 
   const updateFilterParam = (key, value) => {
     const next = new URLSearchParams(searchParams);
@@ -70,7 +82,20 @@ export const IncidentsPage = () => {
     }
     next.set('page', '1');
     setSearchParams(next);
-    setPage(1);
+  };
+
+  const updateSortParams = (field, order) => {
+    const next = new URLSearchParams(searchParams);
+    next.set('sortBy', field);
+    next.set('sortOrder', order);
+    next.set('page', '1');
+    setSearchParams(next);
+  };
+
+  const updatePageParam = (nextPage) => {
+    const next = new URLSearchParams(searchParams);
+    next.set('page', String(nextPage));
+    setSearchParams(next);
   };
 
   const { data: members = [] } = useQuery({
@@ -83,7 +108,7 @@ export const IncidentsPage = () => {
     queryKey: [
       'incidents',
       activeWorkspaceId,
-      { status, priority, category, environment, assigneeId, search: debouncedSearch, sortBy, sortOrder, page },
+      { status, priority, category, environment, assigneeId, search: urlSearch, sortBy, sortOrder, page },
     ],
     queryFn: () =>
       incidentService.listIncidents(activeWorkspaceId, {
@@ -92,7 +117,7 @@ export const IncidentsPage = () => {
         category,
         environment,
         assigneeId,
-        search: debouncedSearch,
+        search: urlSearch,
         sortBy,
         sortOrder,
         page,
@@ -106,6 +131,7 @@ export const IncidentsPage = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['incidents'] });
       queryClient.invalidateQueries({ queryKey: ['analytics'] });
+      setDeleteTarget(null);
       toast.success('Incident deleted');
     },
     onError: (err) => toast.error(err.message),
@@ -121,7 +147,7 @@ export const IncidentsPage = () => {
       document.body.appendChild(link);
       link.click();
       link.remove();
-      window.URL.revokeObjectURL(url);
+      setTimeout(() => window.URL.revokeObjectURL(url), 1000);
       toast.success('Incidents exported to CSV');
     } catch (err) {
       toast.error(err.message || 'Export failed');
@@ -165,12 +191,10 @@ export const IncidentsPage = () => {
           <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 cloud-text-subtle" />
           <input
             type="text"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search INC-0001, title, description..."
+            aria-label="Search incidents"
             className="cloud-input pl-10"
           />
         </div>
@@ -178,10 +202,7 @@ export const IncidentsPage = () => {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 shrink-0">
           <select
             value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
-              updateFilterParam('status', e.target.value);
-            }}
+            onChange={(e) => updateFilterParam('status', e.target.value)}
             className="cloud-input"
             aria-label="Filter by status"
           >
@@ -195,10 +216,7 @@ export const IncidentsPage = () => {
 
           <select
             value={priority}
-            onChange={(e) => {
-              setPriority(e.target.value);
-              updateFilterParam('priority', e.target.value);
-            }}
+            onChange={(e) => updateFilterParam('priority', e.target.value)}
             className="cloud-input"
             aria-label="Filter by priority"
           >
@@ -212,10 +230,7 @@ export const IncidentsPage = () => {
 
           <select
             value={category}
-            onChange={(e) => {
-              setCategory(e.target.value);
-              updateFilterParam('category', e.target.value);
-            }}
+            onChange={(e) => updateFilterParam('category', e.target.value)}
             className="cloud-input"
             aria-label="Filter by category"
           >
@@ -229,10 +244,7 @@ export const IncidentsPage = () => {
 
           <select
             value={environment}
-            onChange={(e) => {
-              setEnvironment(e.target.value);
-              updateFilterParam('environment', e.target.value);
-            }}
+            onChange={(e) => updateFilterParam('environment', e.target.value)}
             className="cloud-input"
             aria-label="Filter by environment"
           >
@@ -246,10 +258,7 @@ export const IncidentsPage = () => {
 
           <select
             value={assigneeId}
-            onChange={(e) => {
-              setAssigneeId(e.target.value);
-              updateFilterParam('assigneeId', e.target.value);
-            }}
+            onChange={(e) => updateFilterParam('assigneeId', e.target.value)}
             className="cloud-input"
             aria-label="Filter by assignee"
           >
@@ -267,9 +276,7 @@ export const IncidentsPage = () => {
             value={`${sortBy}:${sortOrder}`}
             onChange={(e) => {
               const [field, order] = e.target.value.split(':');
-              setSortBy(field);
-              setSortOrder(order);
-              setPage(1);
+              updateSortParams(field, order);
             }}
             className="cloud-input"
             aria-label="Sort incidents"
@@ -298,12 +305,7 @@ export const IncidentsPage = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    setSearch('');
-                    setStatus('all');
-                    setPriority('all');
-                    setCategory('all');
-                    setEnvironment('all');
-                    setAssigneeId('all');
+                    setSearchInput('');
                     setSearchParams({});
                   }}
                   className="cloud-btn-secondary text-xs"
@@ -336,12 +338,18 @@ export const IncidentsPage = () => {
                       onClick={() => navigate(`/incidents/${inc._id}`)}
                       className="cursor-pointer cloud-row-hover transition"
                     >
-                      <td className="px-4 py-3.5 font-mono font-semibold text-blue-400 whitespace-nowrap">
+                      <td className="px-4 py-3.5 font-mono font-semibold text-[#0A66FF] whitespace-nowrap">
                         {inc.incidentNumber}
                       </td>
                       <td className="px-4 py-3.5 max-w-[260px]">
                         <div className="flex items-center gap-2">
-                          <p className="truncate font-medium cloud-text">{inc.title}</p>
+                          <Link
+                            to={`/incidents/${inc._id}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="truncate font-medium cloud-text hover:text-[#0A66FF] transition"
+                          >
+                            {inc.title}
+                          </Link>
                           {inc.dueDate &&
                             inc.status !== 'resolved' &&
                             new Date(inc.dueDate) < new Date() && (
@@ -378,6 +386,7 @@ export const IncidentsPage = () => {
                             type="button"
                             onClick={() => navigate(`/incidents/${inc._id}`)}
                             className="rounded-md p-1.5 cloud-text-muted cloud-row-hover hover:text-[#0A66FF]"
+                            aria-label={`View ${inc.incidentNumber}`}
                             title="View incident"
                           >
                             <Eye className="h-4 w-4" />
@@ -386,7 +395,8 @@ export const IncidentsPage = () => {
                             <button
                               type="button"
                               onClick={() => setEditingIncident(inc)}
-                              className="rounded-md p-1.5 cloud-text-muted cloud-row-hover hover:text-blue-400"
+                              className="rounded-md p-1.5 cloud-text-muted cloud-row-hover hover:text-[#0A66FF]"
+                              aria-label={`Edit ${inc.incidentNumber}`}
                               title="Edit incident"
                             >
                               <Edit3 className="h-4 w-4" />
@@ -395,12 +405,9 @@ export const IncidentsPage = () => {
                           {canDelete && (
                             <button
                               type="button"
-                              onClick={() => {
-                                if (window.confirm(`Delete ${inc.incidentNumber}?`)) {
-                                  deleteMutation.mutate(inc._id);
-                                }
-                              }}
-                              className="rounded-md p-1.5 cloud-text-muted hover:bg-red-500/10 hover:text-red-400"
+                              onClick={() => setDeleteTarget(inc)}
+                              className="rounded-md p-1.5 cloud-text-muted hover:bg-red-500/10 hover:text-[#EE3170]"
+                              aria-label={`Delete ${inc.incidentNumber}`}
                               title="Delete incident"
                             >
                               <Trash2 className="h-4 w-4" />
@@ -418,7 +425,7 @@ export const IncidentsPage = () => {
               totalPages={pagination.totalPages}
               total={pagination.total}
               limit={pagination.limit}
-              onPageChange={(nextPage) => setPage(nextPage)}
+              onPageChange={updatePageParam}
             />
           </>
         )}
@@ -429,6 +436,37 @@ export const IncidentsPage = () => {
         onClose={() => setEditingIncident(null)}
         initialData={editingIncident}
       />
+
+      <Modal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title={`Delete ${deleteTarget?.incidentNumber || 'Incident'}`}
+        subtitle="This action permanently removes the incident, comments, and timeline history."
+        maxWidth="max-w-md"
+      >
+        <div className="space-y-4">
+          <p className="text-sm cloud-text">
+            Are you sure you want to delete <strong>{deleteTarget?.title}</strong>?
+          </p>
+          <div className="flex justify-end gap-2.5">
+            <button
+              type="button"
+              onClick={() => setDeleteTarget(null)}
+              className="cloud-btn-secondary text-xs"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={deleteMutation.isPending}
+              onClick={() => deleteMutation.mutate(deleteTarget._id)}
+              className="cloud-btn-primary bg-[#EE3170] hover:bg-[#D91B5C] text-xs"
+            >
+              {deleteMutation.isPending ? 'Deleting...' : 'Delete Incident'}
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };

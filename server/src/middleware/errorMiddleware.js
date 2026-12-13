@@ -42,7 +42,7 @@ export const errorHandler = (err, _req, res, _next) => {
   }
 
   if (err?.code === 11000) {
-    const fields = Object.keys(err.keyPattern || {});
+    const fields = Object.keys(err.keyValue || err.keyPattern || {});
     return sendError(res, {
       statusCode: 409,
       message: `Duplicate value for ${fields.join(', ') || 'resource'}`,

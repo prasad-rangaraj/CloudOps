@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   AlertCircle,
@@ -21,7 +21,6 @@ import {
   YAxis,
 } from 'recharts';
 import { useAuth } from '../../context/AuthContext';
-import { useTheme } from '../../context/ThemeContext';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { analyticsService } from '../../services/analyticsService';
 import { StatusBadge } from '../../components/common/Badge';
@@ -31,7 +30,6 @@ import { formatRelativeTime } from '../../utils/formatters';
 
 export const DashboardPage = () => {
   const { user } = useAuth();
-  const { isDark } = useTheme();
   const { activeWorkspace, activeWorkspaceId } = useWorkspace();
   const navigate = useNavigate();
   const outlet = useOutletContext();
@@ -50,14 +48,18 @@ export const DashboardPage = () => {
     [user?.name]
   );
 
-  const kpis = data?.kpis || {
-    totalIncidents: 0,
-    openIncidents: 0,
-    inProgressIncidents: 0,
-    resolvedIncidents: 0,
-    criticalIncidents: 0,
-    avgResolutionHours: 0,
-  };
+  const kpis = useMemo(
+    () =>
+      data?.kpis || {
+        totalIncidents: 0,
+        openIncidents: 0,
+        inProgressIncidents: 0,
+        resolvedIncidents: 0,
+        criticalIncidents: 0,
+        avgResolutionHours: 0,
+      },
+    [data?.kpis]
+  );
 
   const total = Math.max(kpis.totalIncidents, 1);
   const openPct = Math.round((kpis.openIncidents / total) * 100);
@@ -309,6 +311,7 @@ export const DashboardPage = () => {
                 <button
                   key={tab.key}
                   type="button"
+                  aria-pressed={trendRange === tab.key}
                   onClick={() => setTrendRange(tab.key)}
                   style={
                     trendRange === tab.key
@@ -325,36 +328,35 @@ export const DashboardPage = () => {
             </div>
           </div>
 
-          <div className="h-56 w-full">
+          <div
+            className="h-56 w-full"
+            role="img"
+            aria-label={`Incident frequency chart for the last ${trendRange === '7d' ? '7' : '14'} days`}
+          >
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={trendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid
-                  stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'}
-                  vertical={false}
-                />
+                <CartesianGrid stroke="var(--apple-grid)" vertical={false} />
                 <XAxis
                   dataKey="label"
-                  stroke={isDark ? '#71717A' : '#86868B'}
+                  stroke="var(--apple-text-subtle)"
                   fontSize={11}
                   tickLine={false}
                   axisLine={false}
                 />
                 <YAxis
                   allowDecimals={false}
-                  stroke={isDark ? '#71717A' : '#86868B'}
+                  stroke="var(--apple-text-subtle)"
                   fontSize={11}
                   tickLine={false}
                   axisLine={false}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? 'rgba(32, 34, 39, 0.96)' : 'rgba(255, 255, 255, 0.96)',
-                    border: isDark
-                      ? '1px solid rgba(255,255,255,0.12)'
-                      : '1px solid rgba(0,0,0,0.08)',
+                    backgroundColor: 'var(--apple-card)',
+                    border: '1px solid var(--apple-border)',
                     borderRadius: '14px',
                     fontSize: '12px',
-                    color: isDark ? '#fff' : '#1d1d1f',
+                    color: 'var(--apple-text)',
                   }}
                 />
                 <Line
@@ -441,6 +443,7 @@ export const DashboardPage = () => {
                 <button
                   key={pill.key}
                   type="button"
+                  aria-pressed={activeFilter === pill.key}
                   onClick={() => setActiveFilter(pill.key)}
                   style={
                     activeFilter === pill.key
@@ -485,9 +488,13 @@ export const DashboardPage = () => {
                     </div>
                   </div>
                   <div>
-                    <p className="line-clamp-2 text-sm font-medium cloud-text leading-snug">
+                    <Link
+                      to={`/incidents/${inc._id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="line-clamp-2 text-sm font-medium cloud-text leading-snug hover:text-[#0A66FF] transition"
+                    >
                       {inc.title}
-                    </p>
+                    </Link>
                     <p className="mt-1.5 text-[11px] cloud-text-muted capitalize">
                       {inc.priority} · {inc.assigneeId?.name || 'Unassigned'}
                     </p>

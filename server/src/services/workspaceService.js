@@ -8,6 +8,7 @@ import Membership from '../models/Membership.js';
 import Notification from '../models/Notification.js';
 import Workspace from '../models/Workspace.js';
 import { ApiError } from '../utils/ApiError.js';
+import { kickUserFromWorkspace } from '../sockets/socketServer.js';
 import { recordActivity } from './activityService.js';
 
 const slugify = (name) => {
@@ -218,6 +219,7 @@ export const removeWorkspaceMember = async ({ workspace, targetUserId, actorMemb
   }
 
   await Membership.deleteOne({ _id: targetMembership._id });
+  await kickUserFromWorkspace(targetUserId, workspace._id);
 
   // Unassign open/in_progress incidents assigned to the removed member
   await Incident.updateMany(
@@ -243,6 +245,7 @@ export const leaveWorkspace = async ({ workspace, membership, user }) => {
   }
 
   await Membership.deleteOne({ _id: membership._id });
+  await kickUserFromWorkspace(user._id, workspace._id);
 
   await Incident.updateMany(
     { workspaceId: workspace._id, assigneeId: user._id, status: { $ne: 'resolved' } },

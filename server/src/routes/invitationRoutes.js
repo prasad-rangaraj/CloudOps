@@ -6,6 +6,8 @@ import { acceptInvitationSchema } from '../validators/invitationValidator.js';
 
 const router = Router();
 
+// Intentionally unauthenticated so invitees with an unguessable 32-byte token
+// can preview workspace details before signing in or registering.
 router.get('/preview/:token', invitationController.previewInvitation);
 router.get('/mine', authenticate, invitationController.listMyInvitations);
 router.post(

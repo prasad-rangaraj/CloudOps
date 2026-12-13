@@ -19,6 +19,7 @@ export const INCIDENT_ENVIRONMENTS = [
 
 export const INCIDENT_PRIORITIES = ['critical', 'high', 'medium', 'low'];
 export const INCIDENT_STATUSES = ['open', 'in_progress', 'resolved'];
+export const PRIORITY_RANK_MAP = { critical: 4, high: 3, medium: 2, low: 1 };
 
 const attachmentSchema = new mongoose.Schema(
   {
@@ -71,6 +72,10 @@ const incidentSchema = new mongoose.Schema(
       required: true,
       default: 'medium',
     },
+    priorityRank: {
+      type: Number,
+      default: 2,
+    },
     status: {
       type: String,
       enum: INCIDENT_STATUSES,
@@ -113,8 +118,15 @@ const incidentSchema = new mongoose.Schema(
   }
 );
 
+incidentSchema.pre('validate', function syncPriorityRank(next) {
+  this.priorityRank = PRIORITY_RANK_MAP[this.priority] || 2;
+  next();
+});
+
 incidentSchema.index({ workspaceId: 1, incidentNumber: 1 }, { unique: true });
 incidentSchema.index({ workspaceId: 1, status: 1, priority: 1, createdAt: -1 });
+incidentSchema.index({ workspaceId: 1, priorityRank: -1, createdAt: -1 });
+incidentSchema.index({ workspaceId: 1, dueDate: 1 });
 incidentSchema.index({ workspaceId: 1, assigneeId: 1 });
 incidentSchema.index({ workspaceId: 1, reporterId: 1 });
 

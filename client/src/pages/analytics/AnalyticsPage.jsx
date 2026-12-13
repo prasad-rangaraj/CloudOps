@@ -16,7 +16,6 @@ import {
   YAxis,
 } from 'recharts';
 import { Clock, Download, Percent, ShieldAlert } from 'lucide-react';
-import { useTheme } from '../../context/ThemeContext';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { useToast } from '../../context/ToastContext';
 import { analyticsService } from '../../services/analyticsService';
@@ -33,7 +32,6 @@ const PRIORITY_COLORS = {
 const CATEGORY_COLORS = ['#0A66FF', '#EE3170', '#8B5CF6', '#22C55E', '#F59E0B', '#06B6D4', '#EC4899'];
 
 export const AnalyticsPage = () => {
-  const { isDark } = useTheme();
   const { activeWorkspace, activeWorkspaceId } = useWorkspace();
   const navigate = useNavigate();
   const toast = useToast();
@@ -144,16 +142,16 @@ export const AnalyticsPage = () => {
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data?.trend || []}>
-                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'} />
-                <XAxis dataKey="label" stroke="#64748B" fontSize={11} />
-                <YAxis allowDecimals={false} stroke="#64748B" fontSize={11} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--apple-grid)" />
+                <XAxis dataKey="label" stroke="var(--apple-text-subtle)" fontSize={11} />
+                <YAxis allowDecimals={false} stroke="var(--apple-text-subtle)" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? '#202227' : '#ffffff',
-                    borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                    backgroundColor: 'var(--apple-card)',
+                    borderColor: 'var(--apple-border)',
                     borderRadius: '14px',
                     fontSize: '12px',
-                    color: isDark ? '#fff' : '#1d1d1f',
+                    color: 'var(--apple-text)',
                   }}
                 />
                 <Legend />
@@ -200,11 +198,11 @@ export const AnalyticsPage = () => {
                 </Pie>
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? '#202227' : '#ffffff',
-                    borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                    backgroundColor: 'var(--apple-card)',
+                    borderColor: 'var(--apple-border)',
                     borderRadius: '14px',
                     fontSize: '12px',
-                    color: isDark ? '#fff' : '#1d1d1f',
+                    color: 'var(--apple-text)',
                   }}
                 />
                 <Legend />
@@ -222,16 +220,16 @@ export const AnalyticsPage = () => {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data?.byPriority || []}>
-                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'} />
-                <XAxis dataKey="label" stroke="#64748B" fontSize={11} />
-                <YAxis allowDecimals={false} stroke="#64748B" fontSize={11} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--apple-grid)" />
+                <XAxis dataKey="label" stroke="var(--apple-text-subtle)" fontSize={11} />
+                <YAxis allowDecimals={false} stroke="var(--apple-text-subtle)" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? '#202227' : '#ffffff',
-                    borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                    backgroundColor: 'var(--apple-card)',
+                    borderColor: 'var(--apple-border)',
                     borderRadius: '14px',
                     fontSize: '12px',
-                    color: isDark ? '#fff' : '#1d1d1f',
+                    color: 'var(--apple-text)',
                   }}
                 />
                 <Bar
@@ -261,16 +259,16 @@ export const AnalyticsPage = () => {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data?.byCategory || []}>
-                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'} />
-                <XAxis dataKey="label" stroke="#64748B" fontSize={11} />
-                <YAxis allowDecimals={false} stroke="#64748B" fontSize={11} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--apple-grid)" />
+                <XAxis dataKey="label" stroke="var(--apple-text-subtle)" fontSize={11} />
+                <YAxis allowDecimals={false} stroke="var(--apple-text-subtle)" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? '#202227' : '#ffffff',
-                    borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                    backgroundColor: 'var(--apple-card)',
+                    borderColor: 'var(--apple-border)',
                     borderRadius: '14px',
                     fontSize: '12px',
-                    color: isDark ? '#fff' : '#1d1d1f',
+                    color: 'var(--apple-text)',
                   }}
                 />
                 <Bar
@@ -304,16 +302,16 @@ export const AnalyticsPage = () => {
         <div className="h-72">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data?.engineerWorkload || []}>
-              <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'} />
-              <XAxis dataKey="name" stroke="#64748B" fontSize={11} />
-              <YAxis allowDecimals={false} stroke="#64748B" fontSize={11} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--apple-grid)" />
+              <XAxis dataKey="name" stroke="var(--apple-text-subtle)" fontSize={11} />
+              <YAxis allowDecimals={false} stroke="var(--apple-text-subtle)" fontSize={11} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: isDark ? '#202227' : '#ffffff',
-                  borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                  backgroundColor: 'var(--apple-card)',
+                  borderColor: 'var(--apple-border)',
                   borderRadius: '14px',
                   fontSize: '12px',
-                  color: isDark ? '#fff' : '#1d1d1f',
+                  color: 'var(--apple-text)',
                 }}
               />
               <Legend />

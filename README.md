@@ -30,8 +30,6 @@ Development and cloud operations teams often manage technical incidents across d
 | **Reporter / Viewer** | Report new incidents, view permitted incidents, add comments (configurable), track resolution progress |
 
 ### Core Modules
-- **Authentication & Onboarding**: JWT + bcryptjs authentication, password visibility toggle, Zod form validation, post-registration workspace creation or invitation acceptance.
-- **Main Dashboard**: Live MongoDB KPIs (Total, Open, In Progress, Resolved, Critical Active), clickable status/priority filters, 14-day creation vs. resolution trend chart, critical alerts, assigned incidents, and live team activity feed.
 - **Authentication & Onboarding**: JWT + bcryptjs authentication, password visibility toggle, Zod form validation, post-registration workspace creation, 1-click pending invitation inbox, and token invite acceptance.
 - **Apple Bento Dashboard**: Live MongoDB KPIs, segmented status ratio pills, dual-spline 14d/7d frequency chart, critical spotlight card, quick-filter active incidents (`All`, `Critical`, `Mine`), overlapping statistics bubbles, and live team activity feed.
 - **Incident Management**: Full CRUD with atomic per-workspace IDs (`INC-0001`), search, multi-filter (status, priority, category, environment, assignee), sorting, pagination, overdue SLA badges, file attachments with inline image previews, and CSV export.
@@ -39,6 +37,18 @@ Development and cloud operations teams often manage technical incidents across d
 - **Real-Time Collaboration (Socket.IO)**: Authenticated workspace rooms, online member presence indicator, live comment & incident updates, instant notification dropdowns, and full `/notifications` history page.
 - **Analytics & Reports**: Interactive Recharts visualizations (click bars to filter incidents) for created/resolved trends, open vs. resolved ratio, priority & category breakdowns, average resolution time, and engineer workload.
 - **Workspace & Profile Settings**: Full-width Apple Light & Dark theme switcher, workspace logo branding, configurable visibility permissions, incident defaults, owner-only deletion, leave workspace for non-owners, profile editing, and password updates.
+
+---
+
+## Screenshots
+
+| Screen | Preview |
+| --- | --- |
+| **Authentication (Login)** | ![CloudOps Login](screenshots/01-login.png) |
+| **Apple Bento Dashboard** | ![CloudOps Dashboard](screenshots/02-dashboard.jpg) |
+| **Incident Management** | ![CloudOps Incidents](screenshots/03-incidents.jpg) |
+| **Analytics & Metrics** | ![CloudOps Analytics](screenshots/04-analytics.png) |
+| **Workspace Settings & RBAC** | ![CloudOps Settings](screenshots/05-settings.png) |
 
 ---
 
@@ -83,7 +93,8 @@ cloudops/
 │   ├── src/services/       # Business logic, analytics, notifications, audit log
 │   ├── src/sockets/        # Authenticated Socket.IO rooms & presence
 │   └── tests/              # Supertest API & E2E multi-user tests
-├── docs/                   # Architecture, API, Testing, Interview & Code0 docs
+├── docs/                   # Architecture, API, Testing & Code0 docs
+├── screenshots/            # Application UI screenshots
 ├── postman/                # Postman API collection
 ├── docker-compose.yml      # Local MongoDB 7 service
 └── package.json            # Root scripts
@@ -171,13 +182,13 @@ See [docs/testing-report.md](docs/testing-report.md) for the complete test matri
 
 ## AI Development Experience (Code0 VS Code Extension)
 
-During development of CloudOps, the [Code0 VS Code Extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) was planned and structured across 5 core engineering tasks (documented in detail in [docs/code0-usage.md](docs/code0-usage.md)):
+During development of CloudOps, the [Code0 VS Code Extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) was used across 5 engineering review, security audit, UI/UX, and testing activities (documented in detail with Code0 findings, independent verifications, and outcomes in [docs/code0-usage.md](docs/code0-usage.md)):
 
-1. **Backend Architecture Design**: Structuring Express into routes, controllers, services, middleware, models, and Zod validators; independently verified strict separation between HTTP transport and business logic.
-2. **Multi-User Authentication & RBAC**: Reviewing JWT bearer middleware, bcrypt password hashing, and workspace membership guards; independently verified `401`/`403` isolation across workspaces and roles via Supertest.
-3. **MongoDB Schema & Indexing**: Designing 8 collections (`User`, `Workspace`, `Membership`, `Incident`, `Comment`, `Invitation`, `Notification`, `Activity`) with unique compound indexes and atomic per-workspace `INC-0001` sequencing.
-4. **React Dashboard & Reusable UI**: Building the dark SaaS UI (`#0B1020`), React Hook Form + Zod modals, Recharts analytics, and TanStack Query + Socket.IO cache synchronization.
-5. **Testing & Debugging**: Writing Supertest integration suites, Socket.IO room authorization checks, and React Testing Library component tests, and fixing edge cases (such as Socket.IO presence stale closure and cross-origin upload URLs).
+1. **Express Backend Architecture Review**: Audited routes, controllers, services, middleware, models, and validators; moved direct `Activity` queries out of controllers into `activityService.js`, extracted `healthController.js` and `sendCsv`, and standardized duplicate-key error handling.
+2. **Multi-Tenant Isolation & RBAC Security Audit**: Audited auth/workspace/role middlewares and Socket.IO room joins; added `kickUserFromWorkspace` live socket room eviction on member removal/leave and unified `incidentPolicy.js` visibility checks.
+3. **MongoDB Schema & Query Optimization**: Reviewed Mongoose schemas and `incidentService.js`; added `priorityRank` server-side sorting, `dueDate` compound index, `$inc` null guard + `11000` retry, workspace-scoped `getIncidentById`, and child-first cascading deletes.
+4. **React Apple Bento UI & Theme Architecture**: Reviewed Light/Dark theme flow, Recharts styling, URL filter sync, and accessibility; eliminated theme reload FOUC via `index.html` pre-mount script, migrated charts to CSS variables, unified URL `searchParams`, and added WCAG contrast, `prefers-reduced-motion`, `<Link>` rows, and `<Modal>` delete confirmation.
+5. **Edge-Case Testing & Debugging**: Surveyed server and client suites to uncover untested security/policy paths; added `server/tests/edge-cases.test.js` (expired invitation tokens and `allowViewersComment: false` gating) and locked down `DELETE /api/workspaces/:id` owner-only assertions in `analytics-socket.test.js`.
 
 ---
 
@@ -202,5 +213,4 @@ During development of CloudOps, the [Code0 VS Code Extension](https://marketplac
 - [REST API Documentation](docs/api-documentation.md)
 - [Testing Report](docs/testing-report.md)
 - [Code0 AI Usage Log](docs/code0-usage.md)
-- [Technical Walkthrough & Interview Guide](docs/interview-prep.md)
 - Licensed under the [MIT License](LICENSE).

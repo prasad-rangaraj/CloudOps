@@ -3,6 +3,7 @@ import Membership from '../models/Membership.js';
 import Workspace from '../models/Workspace.js';
 import Incident from '../models/Incident.js';
 import { ApiError } from '../utils/ApiError.js';
+import { canViewIncident } from '../utils/incidentPolicy.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const requireWorkspaceMember = asyncHandler(async (req, _res, next) => {
@@ -49,21 +50,16 @@ export const requireIncidentWorkspaceMember = asyncHandler(async (req, _res, nex
     throw new ApiError(403, 'Workspace access denied', 'FORBIDDEN');
   }
 
-  // Enforce workspace-level visibility policies for engineer & viewer roles
-  const userId = req.user._id.toString();
-  const isReporter = incident.reporterId.toString() === userId;
-  const isAssignee = incident.assigneeId && incident.assigneeId.toString() === userId;
-
-  if (membership.role === 'engineer' && workspace.settings?.allowEngineersViewAll === false) {
-    if (!isReporter && !isAssignee) {
-      throw new ApiError(403, 'You do not have permission to view this incident', 'FORBIDDEN');
-    }
-  }
-
-  if (membership.role === 'viewer' && workspace.settings?.allowViewersViewAll === false) {
-    if (!isReporter) {
-      throw new ApiError(403, 'You do not have permission to view this incident', 'FORBIDDEN');
-    }
+  // Enforce workspace-level visibility policies via shared policy helper
+  if (
+    !canViewIncident({
+      role: membership.role,
+      userId: req.user._id,
+      incident,
+      workspace,
+    })
+  ) {
+    throw new ApiError(403, 'You do not have permission to view this incident', 'FORBIDDEN');
   }
 
   req.incident = incident;

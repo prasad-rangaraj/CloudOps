@@ -1,4 +1,4 @@
-import Activity from '../models/Activity.js';
+import * as activityService from '../services/activityService.js';
 import * as workspaceService from '../services/workspaceService.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -112,11 +112,10 @@ export const leaveWorkspace = asyncHandler(async (req, res) => {
 });
 
 export const listActivities = asyncHandler(async (req, res) => {
-  const limit = Math.min(Number(req.query.limit) || 25, 100);
-  const activities = await Activity.find({ workspaceId: req.workspace._id })
-    .populate('actorId', 'name email avatar')
-    .sort({ createdAt: -1 })
-    .limit(limit);
+  const activities = await activityService.listWorkspaceActivities(
+    req.workspace._id,
+    req.query.limit
+  );
 
   return sendSuccess(res, {
     statusCode: 200,

@@ -22,7 +22,7 @@ export const authenticate = asyncHandler(async (req, _res, next) => {
     throw new ApiError(401, 'Invalid or expired authentication token', 'INVALID_TOKEN');
   }
 
-  if (!decoded?.sub || !mongoose.Types.ObjectId.isValid(decoded.sub)) {
+  if (typeof decoded?.sub !== 'string' || !mongoose.Types.ObjectId.isValid(decoded.sub)) {
     throw new ApiError(401, 'Invalid authentication token payload', 'INVALID_TOKEN');
   }
 

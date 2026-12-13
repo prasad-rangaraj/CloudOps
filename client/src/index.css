@@ -16,8 +16,9 @@
   --apple-border: rgba(0, 0, 0, 0.08);
   --apple-border-strong: rgba(0, 0, 0, 0.16);
   --apple-text: #1d1d1f;
-  --apple-text-muted: #6e6e73;
-  --apple-text-subtle: #86868b;
+  --apple-text-muted: #52525b;
+  --apple-text-subtle: #5e5e64;
+  --apple-grid: rgba(0, 0, 0, 0.06);
   --apple-contrast-bg: #1d1d1f;
   --apple-contrast-text: #ffffff;
   --apple-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
@@ -38,7 +39,8 @@
   --apple-border-strong: rgba(255, 255, 255, 0.18);
   --apple-text: #f5f5f7;
   --apple-text-muted: #a1a1aa;
-  --apple-text-subtle: #71717a;
+  --apple-text-subtle: #94949e;
+  --apple-grid: rgba(255, 255, 255, 0.06);
   --apple-contrast-bg: #ffffff;
   --apple-contrast-text: #18181b;
   --apple-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
@@ -68,6 +70,16 @@
   ::-webkit-scrollbar-thumb {
     background: var(--apple-pill-track);
     border-radius: 9999px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 

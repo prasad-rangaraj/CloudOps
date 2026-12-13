@@ -26,9 +26,13 @@
 4. **`workflow.e2e.test.js` (1 end-to-end test)**
    - Full 11-step multi-user collaboration test:
      User A registers → creates workspace → invites User B → User B registers & accepts invite → User A creates incident → User A assigns to User B → User B receives notification → User B comments → User B moves to `in_progress` → User B resolves with summary → User A verifies resolved state, activity timeline, and analytics KPIs.
-5. **`analytics-socket.test.js` (2 tests)**
-   - Analytics KPIs & resolution rate calculation, CSV export endpoint, profile update, `/api/health`.
+5. **`analytics-socket.test.js` (3 tests)**
+   - Analytics KPIs & resolution rate calculation, CSV export endpoint, profile update, `/api/health`, and owner-only `DELETE /api/workspaces/:id` (`403` for admin, `200` for owner).
    - Socket.IO handshake authentication, authorized `workspace:join`, and unauthorized `workspace:join` rejection.
+   - Live Socket.IO room eviction (`workspace:revoked`) immediately when a member is removed.
+6. **`edge-cases.test.js` (2 tests)**
+   - Expired invitation tokens rejected with `400 INVITATION_EXPIRED` across preview, token accept, and accept-by-id (verifying `403` non-membership and `/mine` exclusion).
+   - `allowViewersComment: false` workspace setting toggled via `PATCH /api/workspaces/:id`, blocking viewer comments (`403 FORBIDDEN`) while allowing them when enabled (`201`).
 
 ### Frontend (`client/src/test/`)
 

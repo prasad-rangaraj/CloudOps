@@ -1,6 +1,6 @@
-import Activity from '../models/Activity.js';
+import * as activityService from '../services/activityService.js';
 import * as incidentService from '../services/incidentService.js';
-import { sendSuccess } from '../utils/apiResponse.js';
+import { sendCsv, sendSuccess } from '../utils/apiResponse.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const createIncident = asyncHandler(async (req, res) => {
@@ -36,7 +36,7 @@ export const listIncidents = asyncHandler(async (req, res) => {
 });
 
 export const getIncident = asyncHandler(async (req, res) => {
-  const incident = await incidentService.getIncidentById(req.incident._id);
+  const incident = await incidentService.getIncidentById(req.incident._id, req.workspace._id);
   return sendSuccess(res, {
     statusCode: 200,
     message: 'Incident details retrieved',
@@ -74,9 +74,7 @@ export const deleteIncident = asyncHandler(async (req, res) => {
 });
 
 export const listIncidentActivities = asyncHandler(async (req, res) => {
-  const activities = await Activity.find({ incidentId: req.incident._id })
-    .populate('actorId', 'name email avatar')
-    .sort({ createdAt: -1 });
+  const activities = await activityService.listIncidentActivities(req.incident._id);
 
   return sendSuccess(res, {
     statusCode: 200,
@@ -92,10 +90,8 @@ export const exportIncidentsCsv = asyncHandler(async (req, res) => {
     userId: req.user._id,
   });
 
-  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-  res.setHeader(
-    'Content-Disposition',
-    `attachment; filename="cloudops-${req.workspace.slug}-incidents.csv"`
-  );
-  return res.status(200).send(csv);
+  return sendCsv(res, {
+    filename: `cloudops-${req.workspace.slug}-incidents.csv`,
+    csv,
+  });
 });

@@ -90,6 +90,14 @@ export const SocketProvider = ({ children }) => {
       }
     });
 
+    socketClient.on('workspace:revoked', ({ workspaceId }) => {
+      queryClient.invalidateQueries({ queryKey: ['workspaces'] });
+      if (workspaceId === activeWorkspaceIdRef.current) {
+        setOnlineUsers([]);
+        toast.error('Your access to this workspace was revoked');
+      }
+    });
+
     setSocket(socketClient);
 
     return () => {

@@ -26,3 +26,17 @@ export const recordActivity = async ({
 
   return populated;
 };
+
+export const listIncidentActivities = async (incidentId) => {
+  return Activity.find({ incidentId })
+    .populate('actorId', 'name email avatar')
+    .sort({ createdAt: -1 });
+};
+
+export const listWorkspaceActivities = async (workspaceId, limit = 25) => {
+  const safeLimit = Math.min(Number(limit) || 25, 100);
+  return Activity.find({ workspaceId })
+    .populate('actorId', 'name email avatar')
+    .sort({ createdAt: -1 })
+    .limit(safeLimit);
+};

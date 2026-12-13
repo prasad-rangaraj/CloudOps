@@ -76,6 +76,15 @@ describe('Incidents CRUD, Filtering & Role Enforcement', () => {
     expect(filtered.body.data.incidents).toHaveLength(1);
     expect(filtered.body.data.incidents[0].incidentNumber).toBe('INC-0001');
 
+    // Server-side priorityRank sort
+    const sorted = await request(app)
+      .get(`/api/workspaces/${workspaceId}/incidents?sortBy=priority&sortOrder=desc&page=1&limit=10`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+
+    expect(sorted.status).toBe(200);
+    expect(sorted.body.data.incidents[0].incidentNumber).toBe('INC-0001');
+    expect(sorted.body.data.incidents[1].incidentNumber).toBe('INC-0002');
+
     // Invalid incident ID returns 400
     const invalidId = await request(app)
       .get('/api/incidents/not-a-valid-object-id')

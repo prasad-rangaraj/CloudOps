@@ -6,10 +6,9 @@ import Membership from '../models/Membership.js';
 import Workspace from '../models/Workspace.js';
 import { emitToWorkspace } from '../sockets/socketServer.js';
 import { ApiError } from '../utils/ApiError.js';
+import { buildIncidentVisibilityFilter } from '../utils/incidentPolicy.js';
 import { recordActivity } from './activityService.js';
 import { createNotification } from './notificationService.js';
-
-const PRIORITY_RANK = { critical: 4, high: 3, medium: 2, low: 1 };
 
 const populateIncidentQuery = (query) =>
   query
@@ -35,14 +34,6 @@ export const createIncident = async ({ workspace, membership, user, data, files 
 
   const validAssigneeId = await validateAssigneeInWorkspace(workspace._id, data.assigneeId);
 
-  const updatedWorkspace = await Workspace.findOneAndUpdate(
-    { _id: workspace._id },
-    { $inc: { incidentSeq: 1 } },
-    { new: true }
-  );
-
-  const incidentNumber = `INC-${String(updatedWorkspace.incidentSeq).padStart(4, '0')}`;
-
   const attachments = files.map((file) => ({
     filename: file.filename,
     originalName: file.originalname,
@@ -51,20 +42,45 @@ export const createIncident = async ({ workspace, membership, user, data, files 
     url: `/uploads/${file.filename}`,
   }));
 
-  const incident = await Incident.create({
-    incidentNumber,
-    workspaceId: workspace._id,
-    title: data.title,
-    description: data.description,
-    category: data.category,
-    environment: data.environment || workspace.settings?.defaultEnvironment || 'production',
-    priority: data.priority || workspace.settings?.defaultPriority || 'medium',
-    status: 'open',
-    reporterId: user._id,
-    assigneeId: validAssigneeId,
-    dueDate: data.dueDate ? new Date(data.dueDate) : null,
-    attachments,
-  });
+  const attemptCreateIncident = async () => {
+    const updatedWorkspace = await Workspace.findOneAndUpdate(
+      { _id: workspace._id },
+      { $inc: { incidentSeq: 1 } },
+      { new: true }
+    );
+    if (!updatedWorkspace) {
+      throw new ApiError(404, 'Workspace not found', 'NOT_FOUND');
+    }
+
+    const incidentNumber = `INC-${String(updatedWorkspace.incidentSeq).padStart(4, '0')}`;
+    return Incident.create({
+      incidentNumber,
+      workspaceId: workspace._id,
+      title: data.title,
+      description: data.description,
+      category: data.category,
+      environment: data.environment || workspace.settings?.defaultEnvironment || 'production',
+      priority: data.priority || workspace.settings?.defaultPriority || 'medium',
+      status: 'open',
+      reporterId: user._id,
+      assigneeId: validAssigneeId,
+      dueDate: data.dueDate ? new Date(data.dueDate) : null,
+      attachments,
+    });
+  };
+
+  let incident;
+  try {
+    incident = await attemptCreateIncident();
+  } catch (err) {
+    if (err?.code === 11000 && err?.keyPattern?.incidentNumber) {
+      // Self-heal if workspace.incidentSeq drifted behind existing incident records
+      incident = await attemptCreateIncident();
+    } else {
+      throw err;
+    }
+  }
+  const incidentNumber = incident.incidentNumber;
 
   const populated = await populateIncidentQuery(Incident.findById(incident._id));
 
@@ -99,16 +115,6 @@ export const createIncident = async ({ workspace, membership, user, data, files 
   });
 
   return populated;
-};
-
-export const buildIncidentVisibilityFilter = ({ workspace, membership, userId }) => {
-  const filter = { workspaceId: workspace._id };
-  if (membership.role === 'engineer' && workspace.settings?.allowEngineersViewAll === false) {
-    filter.$or = [{ assigneeId: userId }, { reporterId: userId }];
-  } else if (membership.role === 'viewer' && workspace.settings?.allowViewersViewAll === false) {
-    filter.reporterId = userId;
-  }
-  return filter;
 };
 
 export const listIncidents = async ({ workspace, membership, userId, query }) => {
@@ -154,38 +160,18 @@ export const listIncidents = async ({ workspace, membership, userId, query }) =>
   const skip = (page - 1) * limit;
   const sortDirection = query.sortOrder === 'asc' ? 1 : -1;
 
-  if (query.sortBy === 'priority') {
-    const [allMatched, total] = await Promise.all([
-      populateIncidentQuery(Incident.find(finalFilter)),
-      Incident.countDocuments(finalFilter),
-    ]);
-
-    allMatched.sort((a, b) => {
-      const diff = (PRIORITY_RANK[a.priority] || 0) - (PRIORITY_RANK[b.priority] || 0);
-      if (diff !== 0) return diff * sortDirection;
-      return (new Date(b.createdAt) - new Date(a.createdAt));
-    });
-
-    const incidents = allMatched.slice(skip, skip + limit);
-    return {
-      incidents,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.max(1, Math.ceil(total / limit)),
-      },
-    };
-  }
-
-  const sortField = ['createdAt', 'updatedAt', 'dueDate'].includes(query.sortBy)
-    ? query.sortBy
-    : 'createdAt';
+  const sortMap = {
+    priority: { priorityRank: sortDirection, createdAt: -1, _id: -1 },
+    dueDate: { dueDate: sortDirection, _id: -1 },
+    updatedAt: { updatedAt: sortDirection, _id: -1 },
+    createdAt: { createdAt: sortDirection, _id: -1 },
+  };
+  const sortStage = sortMap[query.sortBy] || sortMap.createdAt;
 
   const [incidents, total] = await Promise.all([
     populateIncidentQuery(
       Incident.find(finalFilter)
-        .sort({ [sortField]: sortDirection, _id: -1 })
+        .sort(sortStage)
         .skip(skip)
         .limit(limit)
     ),
@@ -203,8 +189,9 @@ export const listIncidents = async ({ workspace, membership, userId, query }) =>
   };
 };
 
-export const getIncidentById = async (incidentId) => {
-  return populateIncidentQuery(Incident.findById(incidentId));
+export const getIncidentById = async (incidentId, workspaceId = null) => {
+  const filter = workspaceId ? { _id: incidentId, workspaceId } : { _id: incidentId };
+  return populateIncidentQuery(Incident.findOne(filter));
 };
 
 export const updateIncident = async ({ incident, workspace, membership, user, updates }) => {
@@ -368,8 +355,8 @@ export const deleteIncident = async ({ incident, workspace, user }) => {
   await Promise.all([
     Comment.deleteMany({ incidentId: incident._id }),
     Activity.deleteMany({ incidentId: incident._id }),
-    Incident.deleteOne({ _id: incident._id }),
   ]);
+  await Incident.deleteOne({ _id: incident._id });
 
   await recordActivity({
     workspaceId: workspace._id,
