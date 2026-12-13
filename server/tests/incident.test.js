@@ -122,4 +122,54 @@ describe('Incidents CRUD, Filtering & Role Enforcement', () => {
 
     expect(ownerDelete.status).toBe(200);
   });
+
+  it('allows an engineer to self-claim an unassigned incident but blocks assigning to others', async () => {
+    const { ownerToken, workspaceId } = await setupWorkspaceWithRoles();
+
+    const engReg = await request(app).post('/api/auth/register').send({
+      name: 'Engineer Claim',
+      email: 'eng.claim@example.com',
+      password: 'Password123!',
+    });
+    const engToken = engReg.body.data.token;
+    const engId = engReg.body.data.user._id;
+
+    const invRes = await request(app)
+      .post(`/api/workspaces/${workspaceId}/invitations`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ email: 'eng.claim@example.com', role: 'engineer' });
+
+    await request(app)
+      .post('/api/invitations/accept')
+      .set('Authorization', `Bearer ${engToken}`)
+      .send({ token: invRes.body.data.inviteToken });
+
+    const created = await request(app)
+      .post(`/api/workspaces/${workspaceId}/incidents`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({
+        title: 'Unassigned queue backlog',
+        description: 'Worker queue depth rising.',
+        category: 'infrastructure',
+        priority: 'high',
+      });
+    const incidentId = created.body.data.incident._id;
+
+    // Engineer self-claims unassigned incident
+    const claimRes = await request(app)
+      .patch(`/api/incidents/${incidentId}`)
+      .set('Authorization', `Bearer ${engToken}`)
+      .send({ assigneeId: engId });
+
+    expect(claimRes.status).toBe(200);
+    expect(claimRes.body.data.incident.assigneeId._id).toBe(engId);
+
+    // Engineer cannot change priority
+    const priorityAttempt = await request(app)
+      .patch(`/api/incidents/${incidentId}`)
+      .set('Authorization', `Bearer ${engToken}`)
+      .send({ priority: 'low' });
+
+    expect(priorityAttempt.status).toBe(403);
+  });
 });

@@ -232,3 +232,27 @@ export const removeWorkspaceMember = async ({ workspace, targetUserId, actorMemb
     description: `Removed ${targetMembership.userId.name} from workspace`,
   });
 };
+
+export const leaveWorkspace = async ({ workspace, membership, user }) => {
+  if (membership.role === 'owner') {
+    throw new ApiError(
+      400,
+      'Workspace owners cannot leave. Delete the workspace instead.',
+      'OWNER_CANNOT_LEAVE'
+    );
+  }
+
+  await Membership.deleteOne({ _id: membership._id });
+
+  await Incident.updateMany(
+    { workspaceId: workspace._id, assigneeId: user._id, status: { $ne: 'resolved' } },
+    { $set: { assigneeId: null } }
+  );
+
+  await recordActivity({
+    workspaceId: workspace._id,
+    actorId: user._id,
+    action: 'member.left',
+    description: `${user.name} left the workspace`,
+  });
+};

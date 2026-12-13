@@ -49,6 +49,7 @@ Error:
 | GET | `/api/workspaces/:id/members` | Member | List workspace members (supports `?search=`) |
 | PATCH | `/api/workspaces/:id/members/:userId` | Owner, Admin | Update member role (`admin`, `engineer`, `viewer`) |
 | DELETE | `/api/workspaces/:id/members/:userId` | Owner, Admin | Remove member from workspace |
+| DELETE | `/api/workspaces/:id/leave` | Member (non-owner) | Leave workspace |
 | GET | `/api/workspaces/:id/activities` | Member | Get recent workspace audit activities |
 | GET | `/api/workspaces/:id/analytics` | Member | Get KPIs, trends, priority/category breakdowns, workload |
 
@@ -60,7 +61,9 @@ Error:
 | GET | `/api/workspaces/:id/invitations` | Owner, Admin | List pending workspace invitations |
 | DELETE | `/api/workspaces/:id/invitations/:invitationId` | Owner, Admin | Revoke pending invitation |
 | GET | `/api/invitations/preview/:token` | Public | Preview workspace and role before accepting |
+| GET | `/api/invitations/mine` | Bearer | List pending unexpired invitations for current user's email |
 | POST | `/api/invitations/accept` | Bearer | Accept invitation by `{ token }` (must match invited email) |
+| POST | `/api/invitations/:id/accept` | Bearer | Accept a pending invitation directly by ID |
 
 ## Incidents & Collaboration (`/api/workspaces/:id/incidents` & `/api/incidents`)
 

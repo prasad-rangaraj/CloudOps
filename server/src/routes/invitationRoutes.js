@@ -7,11 +7,13 @@ import { acceptInvitationSchema } from '../validators/invitationValidator.js';
 const router = Router();
 
 router.get('/preview/:token', invitationController.previewInvitation);
+router.get('/mine', authenticate, invitationController.listMyInvitations);
 router.post(
   '/accept',
   authenticate,
   validateBody(acceptInvitationSchema),
   invitationController.acceptInvitation
 );
+router.post('/:id/accept', authenticate, invitationController.acceptInvitationById);
 
 export default router;

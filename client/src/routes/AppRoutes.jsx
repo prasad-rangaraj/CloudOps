@@ -9,6 +9,7 @@ import { AnalyticsPage } from '../pages/analytics/AnalyticsPage';
 import { DashboardPage } from '../pages/dashboard/DashboardPage';
 import { IncidentDetailPage } from '../pages/incidents/IncidentDetailPage';
 import { IncidentsPage } from '../pages/incidents/IncidentsPage';
+import { NotificationsPage } from '../pages/notifications/NotificationsPage';
 import { ProfileSettingsPage } from '../pages/settings/ProfileSettingsPage';
 import { WorkspaceSettingsPage } from '../pages/settings/WorkspaceSettingsPage';
 import { TeamPage } from '../pages/team/TeamPage';
@@ -30,6 +31,7 @@ export const AppRoutes = () => (
         <Route path="/incidents/:id" element={<IncidentDetailPage />} />
         <Route path="/team" element={<TeamPage />} />
         <Route path="/analytics" element={<AnalyticsPage />} />
+        <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/settings/workspace" element={<WorkspaceSettingsPage />} />
         <Route path="/settings/profile" element={<ProfileSettingsPage />} />
       </Route>

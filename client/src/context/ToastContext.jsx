@@ -37,28 +37,28 @@ export const ToastProvider = ({ children }) => {
               : Info;
           const borderClass =
             item.type === 'success'
-              ? 'border-emerald-500/30 bg-[#17181C]/95 backdrop-blur-xl'
+              ? 'border-emerald-500/40'
               : item.type === 'error'
-              ? 'border-[#EE3170]/40 bg-[#17181C]/95 backdrop-blur-xl'
-              : 'border-white/[0.1] bg-[#17181C]/95 backdrop-blur-xl';
+              ? 'border-[#EE3170]/45'
+              : '';
           const iconColor =
             item.type === 'success'
-              ? 'text-emerald-400'
+              ? 'text-emerald-500'
               : item.type === 'error'
-              ? 'text-[#FF5C93]'
+              ? 'text-[#EE3170]'
               : 'text-[#0A66FF]';
 
           return (
             <div
               key={item.id}
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border ${borderClass} px-4 py-3 shadow-xl text-sm text-zinc-100`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-2xl cloud-popover ${borderClass} px-4 py-3 text-sm cloud-text`}
             >
               <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${iconColor}`} />
               <span className="flex-1 leading-snug">{item.message}</span>
               <button
                 type="button"
                 onClick={() => removeToast(item.id)}
-                className="text-zinc-400 hover:text-zinc-200"
+                className="cloud-text-muted hover:opacity-80"
                 aria-label="Close notification"
               >
                 <X className="h-4 w-4" />

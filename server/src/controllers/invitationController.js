@@ -9,6 +9,7 @@ export const createInvitation = asyncHandler(async (req, res) => {
     email: req.body.email,
     role: req.body.role,
     invitedByUser: req.user,
+    actorRole: req.membership.role,
   });
 
   const inviteUrl = `${env.clientUrl}/accept-invite?token=${inviteToken}`;
@@ -56,6 +57,34 @@ export const previewInvitation = asyncHandler(async (req, res) => {
 export const acceptInvitation = asyncHandler(async (req, res) => {
   const result = await invitationService.acceptInvitation({
     rawToken: req.body.token,
+    user: req.user,
+  });
+
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Invitation accepted successfully',
+    data: {
+      workspace: {
+        ...result.workspace.toJSON(),
+        role: result.membership.role,
+      },
+      membership: result.membership,
+    },
+  });
+});
+
+export const listMyInvitations = asyncHandler(async (req, res) => {
+  const invitations = await invitationService.listMyPendingInvitations(req.user.email);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Your pending invitations retrieved',
+    data: { invitations },
+  });
+});
+
+export const acceptInvitationById = asyncHandler(async (req, res) => {
+  const result = await invitationService.acceptInvitationById({
+    invitationId: req.params.id,
     user: req.user,
   });
 

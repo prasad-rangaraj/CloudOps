@@ -36,21 +36,21 @@ export const WORKSPACE_ROLES = [
 ];
 
 export const PRIORITY_STYLES = {
-  critical: 'bg-[#EE3170]/12 text-[#D91B5C] dark:text-[#FF5C93] border-[#EE3170]/30',
-  high: 'bg-orange-500/12 text-orange-600 dark:text-orange-300 border-orange-500/30',
-  medium: 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/30',
-  low: 'bg-black/[0.05] dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300 border-black/[0.08] dark:border-white/[0.1]',
+  critical: 'bg-[#EE3170]/15 text-[#EE3170] border-[#EE3170]/30',
+  high: 'bg-orange-500/15 text-orange-500 border-orange-500/30',
+  medium: 'bg-amber-500/15 text-amber-600 border-amber-500/30',
+  low: 'cloud-surface',
 };
 
 export const STATUS_STYLES = {
-  open: 'bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-zinc-900 dark:border-white font-semibold',
+  open: 'bg-[#0A66FF]/12 text-[#0A66FF] border-[#0A66FF]/30 font-semibold',
   in_progress: 'bg-[#0A66FF] text-white border-[#0A66FF]',
-  resolved: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+  resolved: 'bg-emerald-500/15 text-emerald-600 border-emerald-500/30',
 };
 
 export const ROLE_STYLES = {
-  owner: 'bg-purple-500/12 text-purple-700 dark:text-purple-300 border-purple-500/30',
-  admin: 'bg-[#0A66FF]/12 text-[#0A66FF] dark:text-blue-300 border-[#0A66FF]/30',
-  engineer: 'bg-cyan-500/12 text-cyan-700 dark:text-cyan-300 border-cyan-500/30',
-  viewer: 'bg-black/[0.05] dark:bg-white/[0.06] text-zinc-700 dark:text-zinc-300 border-black/[0.08] dark:border-white/[0.1]',
+  owner: 'bg-purple-500/15 text-purple-600 border-purple-500/30',
+  admin: 'bg-[#0A66FF]/15 text-[#0A66FF] border-[#0A66FF]/30',
+  engineer: 'bg-cyan-500/15 text-cyan-600 border-cyan-500/30',
+  viewer: 'cloud-surface',
 };

@@ -92,11 +92,7 @@ export const DashboardPage = () => {
   }
 
   if (error) {
-    return (
-      <div className="cloud-card p-6 text-sm text-[#D91B5C] dark:text-[#FF5C93]">
-        Failed to load dashboard analytics: {error.message}
-      </div>
-    );
+    return <div className="cloud-card p-6 text-sm text-[#EE3170]">{error.message}</div>;
   }
 
   return (
@@ -104,14 +100,14 @@ export const DashboardPage = () => {
       {/* Hero Greeting + Segmented Progress Strip + Top Oversized Metrics */}
       <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 pb-2">
         <div className="space-y-4 flex-1 max-w-2xl">
-          <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-zinc-900 dark:text-white">
-            Welcome in, <span className="text-zinc-400 dark:text-zinc-500">{firstName}</span>
+          <h1 className="text-3xl sm:text-4xl font-medium tracking-tight cloud-text">
+            Welcome in, <span className="cloud-text-muted">{firstName}</span>
           </h1>
 
           {/* Segmented Apple Status Pills */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mb-1.5 px-1">Open queue</p>
+              <p className="text-[11px] cloud-text-muted mb-1.5 px-1">Open queue</p>
               <button
                 type="button"
                 onClick={() => navigate('/incidents?status=open')}
@@ -122,33 +118,43 @@ export const DashboardPage = () => {
             </div>
 
             <div>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mb-1.5 px-1">In progress</p>
+              <p className="text-[11px] cloud-text-muted mb-1.5 px-1">In progress</p>
               <button
                 type="button"
                 onClick={() => navigate('/incidents?status=in_progress')}
-                className="w-full rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 px-3.5 py-2 text-left text-xs font-semibold hover:opacity-90 transition tabular-nums shadow-sm"
+                style={{
+                  backgroundColor: 'var(--apple-contrast-bg)',
+                  color: 'var(--apple-contrast-text)',
+                }}
+                className="w-full rounded-full px-3.5 py-2 text-left text-xs font-semibold hover:opacity-90 transition tabular-nums shadow-sm"
               >
                 {inProgressPct}%
               </button>
             </div>
 
             <div>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mb-1.5 px-1">Resolved rate</p>
+              <p className="text-[11px] cloud-text-muted mb-1.5 px-1">Resolved rate</p>
               <button
                 type="button"
                 onClick={() => navigate('/incidents?status=resolved')}
-                className="w-full rounded-full bg-[#E5E5EA] text-zinc-800 dark:bg-[#363945] dark:text-zinc-100 px-3.5 py-2 text-left text-xs font-semibold hover:opacity-85 transition tabular-nums"
+                style={{
+                  backgroundColor: 'var(--apple-pill-track)',
+                  color: 'var(--apple-text)',
+                  border: '1px solid var(--apple-border)',
+                }}
+                className="w-full rounded-full px-3.5 py-2 text-left text-xs font-semibold hover:opacity-85 transition tabular-nums"
               >
                 {resolvedPct}%
               </button>
             </div>
 
             <div>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mb-1.5 px-1">Critical active</p>
+              <p className="text-[11px] cloud-text-muted mb-1.5 px-1">Critical active</p>
               <button
                 type="button"
                 onClick={() => navigate('/incidents?priority=critical')}
-                className="w-full rounded-full apple-striped border border-black/[0.08] dark:border-white/[0.08] px-3.5 py-2 text-left text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:border-black/20 dark:hover:border-white/25 transition tabular-nums"
+                style={{ border: '1px solid var(--apple-border)' }}
+                className="w-full rounded-full apple-striped px-3.5 py-2 text-left text-xs font-semibold cloud-text hover:opacity-85 transition tabular-nums"
               >
                 {criticalPct}%
               </button>
@@ -164,14 +170,14 @@ export const DashboardPage = () => {
             className="text-left group"
           >
             <div className="flex items-center gap-2">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#EE3170]/15 text-[#D91B5C] dark:text-[#FF5C93]">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#EE3170]/15 text-[#EE3170]">
                 <AlertCircle className="h-3.5 w-3.5" />
               </span>
-              <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-900 dark:text-white tabular-nums group-hover:text-[#EE3170] transition">
+              <span className="text-3xl sm:text-4xl font-semibold tracking-tight cloud-text tabular-nums group-hover:text-[#EE3170] transition">
                 {kpis.criticalIncidents}
               </span>
             </div>
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Critical issues</p>
+            <p className="mt-1 text-xs cloud-text-muted">Critical issues</p>
           </button>
 
           <button
@@ -180,14 +186,14 @@ export const DashboardPage = () => {
             className="text-left group"
           >
             <div className="flex items-center gap-2">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500">
                 <Clock className="h-3.5 w-3.5" />
               </span>
-              <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-900 dark:text-white tabular-nums group-hover:text-emerald-500 transition">
+              <span className="text-3xl sm:text-4xl font-semibold tracking-tight cloud-text tabular-nums group-hover:text-emerald-500 transition">
                 {kpis.avgResolutionHours}h
               </span>
             </div>
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Avg resolution</p>
+            <p className="mt-1 text-xs cloud-text-muted">Avg resolution</p>
           </button>
 
           <button
@@ -196,14 +202,14 @@ export const DashboardPage = () => {
             className="text-left group"
           >
             <div className="flex items-center gap-2">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#0A66FF]/15 text-[#0A66FF] dark:text-[#3B82F6]">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#0A66FF]/15 text-[#0A66FF]">
                 <Layers className="h-3.5 w-3.5" />
               </span>
-              <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-900 dark:text-white tabular-nums group-hover:text-[#0A66FF] transition">
+              <span className="text-3xl sm:text-4xl font-semibold tracking-tight cloud-text tabular-nums group-hover:text-[#0A66FF] transition">
                 {kpis.totalIncidents}
               </span>
             </div>
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Total incidents</p>
+            <p className="mt-1 text-xs cloud-text-muted">Total incidents</p>
           </button>
         </div>
       </div>
@@ -213,18 +219,21 @@ export const DashboardPage = () => {
         {/* Summary Card */}
         <div className="cloud-card p-5 lg:col-span-3 flex flex-col justify-between gap-4">
           <div>
-            <h2 className="text-base font-medium text-zinc-900 dark:text-white mb-4">Summary</h2>
+            <h2 className="text-base font-medium cloud-text mb-4">Summary</h2>
             <div className="space-y-2.5">
               <button
                 type="button"
                 onClick={() => navigate('/incidents?status=open')}
-                className="flex w-full items-center justify-between rounded-2xl bg-[#F2F2F7] dark:bg-[#202227] border border-black/[0.05] dark:border-white/[0.05] px-4 py-3 hover:bg-[#E5E5EA] dark:hover:bg-[#272A31] transition"
+                className="flex w-full items-center justify-between rounded-2xl cloud-surface px-4 py-3"
               >
-                <span className="flex items-center gap-2.5 text-sm text-zinc-800 dark:text-zinc-200">
+                <span className="flex items-center gap-2.5 text-sm cloud-text">
                   <span className="h-2 w-2 rounded-full bg-[#0A66FF]" />
                   Triage / Open
                 </span>
-                <span className="rounded-full bg-white dark:bg-[#2E313B] px-2.5 py-0.5 text-xs font-semibold text-zinc-900 dark:text-white tabular-nums shadow-sm">
+                <span
+                  style={{ backgroundColor: 'var(--apple-badge-bg)' }}
+                  className="rounded-full px-2.5 py-0.5 text-xs font-semibold cloud-text tabular-nums shadow-sm"
+                >
                   {kpis.openIncidents}
                 </span>
               </button>
@@ -232,13 +241,16 @@ export const DashboardPage = () => {
               <button
                 type="button"
                 onClick={() => navigate('/incidents?status=in_progress')}
-                className="flex w-full items-center justify-between rounded-2xl bg-[#F2F2F7] dark:bg-[#202227] border border-black/[0.05] dark:border-white/[0.05] px-4 py-3 hover:bg-[#E5E5EA] dark:hover:bg-[#272A31] transition"
+                className="flex w-full items-center justify-between rounded-2xl cloud-surface px-4 py-3"
               >
-                <span className="flex items-center gap-2.5 text-sm text-zinc-800 dark:text-zinc-200">
+                <span className="flex items-center gap-2.5 text-sm cloud-text">
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
                   Investigating
                 </span>
-                <span className="rounded-full bg-white dark:bg-[#2E313B] px-2.5 py-0.5 text-xs font-semibold text-zinc-900 dark:text-white tabular-nums shadow-sm">
+                <span
+                  style={{ backgroundColor: 'var(--apple-badge-bg)' }}
+                  className="rounded-full px-2.5 py-0.5 text-xs font-semibold cloud-text tabular-nums shadow-sm"
+                >
                   {kpis.inProgressIncidents}
                 </span>
               </button>
@@ -246,25 +258,28 @@ export const DashboardPage = () => {
               <button
                 type="button"
                 onClick={() => navigate('/incidents?status=resolved')}
-                className="flex w-full items-center justify-between rounded-2xl bg-[#F2F2F7] dark:bg-[#202227] border border-black/[0.05] dark:border-white/[0.05] px-4 py-3 hover:bg-[#E5E5EA] dark:hover:bg-[#272A31] transition"
+                className="flex w-full items-center justify-between rounded-2xl cloud-surface px-4 py-3"
               >
-                <span className="flex items-center gap-2.5 text-sm text-zinc-800 dark:text-zinc-200">
+                <span className="flex items-center gap-2.5 text-sm cloud-text">
                   <span className="h-2 w-2 rounded-full bg-[#EE3170]" />
                   Resolved
                 </span>
-                <span className="rounded-full bg-white dark:bg-[#2E313B] px-2.5 py-0.5 text-xs font-semibold text-zinc-900 dark:text-white tabular-nums shadow-sm">
+                <span
+                  style={{ backgroundColor: 'var(--apple-badge-bg)' }}
+                  className="rounded-full px-2.5 py-0.5 text-xs font-semibold cloud-text tabular-nums shadow-sm"
+                >
                   {kpis.resolvedIncidents}
                 </span>
               </button>
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 pt-2 text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
-            <TrendingUp className="h-4 w-4 text-zinc-700 dark:text-zinc-300 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2.5 pt-2 text-[11px] cloud-text-muted leading-relaxed">
+            <TrendingUp className="h-4 w-4 cloud-text shrink-0 mt-0.5" />
             <span>
-              <strong className="text-zinc-800 dark:text-zinc-200">{activeWorkspace?.name}</strong>{' '}
-              maintains a <strong className="text-zinc-800 dark:text-zinc-200">{resolvedPct}%</strong>{' '}
-              resolution rate across all tracked issues.
+              <strong className="cloud-text">{activeWorkspace?.name}</strong> maintains a{' '}
+              <strong className="cloud-text">{resolvedPct}%</strong> resolution rate across all
+              tracked issues.
             </span>
           </div>
         </div>
@@ -273,16 +288,20 @@ export const DashboardPage = () => {
         <div className="cloud-card p-5 lg:col-span-6 flex flex-col justify-between">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <h2 className="text-base font-medium text-zinc-900 dark:text-white">
-                Incident frequency
-              </h2>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              <h2 className="text-base font-medium cloud-text">Incident frequency</h2>
+              <p className="text-[11px] cloud-text-muted">
                 Created (<span className="text-[#0A66FF]">Blue</span>) vs Resolved (
                 <span className="text-[#EE3170]">Pink</span>)
               </p>
             </div>
 
-            <div className="inline-flex items-center rounded-full bg-[#F2F2F7] dark:bg-[#202227] border border-black/[0.06] dark:border-white/[0.06] p-1">
+            <div
+              style={{
+                backgroundColor: 'var(--apple-surface)',
+                border: '1px solid var(--apple-border)',
+              }}
+              className="inline-flex items-center rounded-full p-1"
+            >
               {[
                 { key: '14d', label: '14 days' },
                 { key: '7d', label: '7 days' },
@@ -291,10 +310,13 @@ export const DashboardPage = () => {
                   key={tab.key}
                   type="button"
                   onClick={() => setTrendRange(tab.key)}
-                  className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
+                  style={
                     trendRange === tab.key
-                      ? 'bg-white text-zinc-900 shadow-sm dark:bg-[#353844] dark:text-white'
-                      : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+                      ? { backgroundColor: 'var(--apple-pill-active)', color: 'var(--apple-text)' }
+                      : { color: 'var(--apple-text-muted)' }
+                  }
+                  className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
+                    trendRange === tab.key ? 'shadow-sm' : ''
                   }`}
                 >
                   {tab.label}
@@ -378,7 +400,6 @@ export const DashboardPage = () => {
             </p>
           </div>
 
-          {/* Tilted Floating Crisp White Cards */}
           <div className="mt-5 space-y-2.5 pt-2">
             <button
               type="button"
@@ -410,7 +431,7 @@ export const DashboardPage = () => {
         {/* Active Incidents */}
         <div className="cloud-card p-5 lg:col-span-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-medium text-zinc-900 dark:text-white">Active incidents</h2>
+            <h2 className="text-base font-medium cloud-text">Active incidents</h2>
             <div className="flex items-center gap-1.5">
               {[
                 { key: 'all', label: 'All' },
@@ -421,11 +442,18 @@ export const DashboardPage = () => {
                   key={pill.key}
                   type="button"
                   onClick={() => setActiveFilter(pill.key)}
-                  className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                  style={
                     activeFilter === pill.key
-                      ? 'bg-zinc-900 text-white dark:bg-[#2C2E36] dark:text-white'
-                      : 'bg-[#F2F2F7] text-zinc-600 hover:text-zinc-900 dark:bg-[#202227] dark:text-zinc-400 dark:hover:text-zinc-200'
-                  }`}
+                      ? {
+                          backgroundColor: 'var(--apple-contrast-bg)',
+                          color: 'var(--apple-contrast-text)',
+                        }
+                      : {
+                          backgroundColor: 'var(--apple-surface)',
+                          color: 'var(--apple-text-muted)',
+                        }
+                  }
+                  className="rounded-full px-3 py-1 text-xs font-medium transition"
                 >
                   {pill.label}
                 </button>
@@ -434,7 +462,7 @@ export const DashboardPage = () => {
           </div>
 
           {displayedIncidents.length === 0 ? (
-            <div className="rounded-2xl bg-[#F2F2F7] dark:bg-[#202227] border border-black/[0.05] dark:border-white/[0.05] p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="rounded-2xl cloud-surface p-6 text-center text-xs cloud-text-muted">
               No incidents match this quick filter.
             </div>
           ) : (
@@ -443,24 +471,24 @@ export const DashboardPage = () => {
                 <div
                   key={inc._id}
                   onClick={() => navigate(`/incidents/${inc._id}`)}
-                  className="cursor-pointer rounded-2xl bg-[#F2F2F7] dark:bg-[#202227] border border-black/[0.05] dark:border-white/[0.06] p-4 hover:border-black/20 dark:hover:border-white/[0.18] transition flex flex-col justify-between gap-3"
+                  className="cursor-pointer rounded-2xl cloud-surface p-4 flex flex-col justify-between gap-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <StatusBadge status={inc.status} />
                     <div className="text-right">
-                      <p className="font-mono text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                      <p className="font-mono text-xs font-semibold cloud-text">
                         {inc.incidentNumber}
                       </p>
-                      <p className="text-[11px] text-zinc-500">
+                      <p className="text-[11px] cloud-text-subtle">
                         {formatRelativeTime(inc.createdAt)}
                       </p>
                     </div>
                   </div>
                   <div>
-                    <p className="line-clamp-2 text-sm font-medium text-zinc-900 dark:text-white leading-snug">
+                    <p className="line-clamp-2 text-sm font-medium cloud-text leading-snug">
                       {inc.title}
                     </p>
-                    <p className="mt-1.5 text-[11px] text-zinc-500 dark:text-zinc-400 capitalize">
+                    <p className="mt-1.5 text-[11px] cloud-text-muted capitalize">
                       {inc.priority} · {inc.assigneeId?.name || 'Unassigned'}
                     </p>
                   </div>
@@ -473,11 +501,11 @@ export const DashboardPage = () => {
         {/* Statistics Overlapping Proportional Bubbles */}
         <div className="cloud-card p-5 lg:col-span-3 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-medium text-zinc-900 dark:text-white">Statistics</h2>
+            <h2 className="text-base font-medium cloud-text">Statistics</h2>
             <button
               type="button"
               onClick={() => navigate('/analytics')}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F2F2F7] dark:bg-[#24262D] text-zinc-600 dark:text-zinc-300 hover:bg-[#E5E5EA] dark:hover:bg-[#30333D] transition"
+              className="cloud-icon-btn h-8 w-8"
               aria-label="Open analytics"
             >
               <ArrowUpRight className="h-4 w-4" />
@@ -490,18 +518,31 @@ export const DashboardPage = () => {
                 <span className="text-xl font-semibold tabular-nums">{openPct}%</span>
                 <span className="text-[10px] opacity-90">Open</span>
               </div>
-              <div className="absolute right-3 top-0 flex h-20 w-20 flex-col items-center justify-center rounded-full bg-[#E5E5EA] dark:bg-[#2C2F3A] border border-black/[0.06] dark:border-white/[0.08] text-zinc-800 dark:text-zinc-100 shadow-lg">
+              <div
+                style={{
+                  backgroundColor: 'var(--apple-pill-track)',
+                  border: '1px solid var(--apple-border)',
+                  color: 'var(--apple-text)',
+                }}
+                className="absolute right-3 top-0 flex h-20 w-20 flex-col items-center justify-center rounded-full shadow-lg"
+              >
                 <span className="text-sm font-semibold tabular-nums">{inProgressPct}%</span>
-                <span className="text-[10px] text-zinc-500 dark:text-zinc-400">Fixing</span>
+                <span className="text-[10px] cloud-text-muted">Fixing</span>
               </div>
-              <div className="absolute bottom-0 right-1 flex h-24 w-24 flex-col items-center justify-center rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-xl">
+              <div
+                style={{
+                  backgroundColor: 'var(--apple-contrast-bg)',
+                  color: 'var(--apple-contrast-text)',
+                }}
+                className="absolute bottom-0 right-1 flex h-24 w-24 flex-col items-center justify-center rounded-full shadow-xl"
+              >
                 <span className="text-lg font-semibold tabular-nums">{resolvedPct}%</span>
                 <span className="text-[10px] opacity-75">Resolved</span>
               </div>
             </div>
           </div>
 
-          <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+          <p className="text-[11px] cloud-text-muted">
             Live workspace distribution across {kpis.totalIncidents} total incidents.
           </p>
         </div>
@@ -509,43 +550,40 @@ export const DashboardPage = () => {
         {/* Quick Actions & Live Team Feed */}
         <div className="cloud-card p-5 lg:col-span-3 flex flex-col justify-between gap-4">
           <div>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Hi, {firstName}</p>
-            <h2 className="text-lg font-medium text-zinc-900 dark:text-white mt-0.5">
-              How can I help you?
-            </h2>
+            <p className="text-xs cloud-text-muted">Hi, {firstName}</p>
+            <h2 className="text-lg font-medium cloud-text mt-0.5">How can I help you?</h2>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
               onClick={() => outlet?.openCreateIncident?.()}
-              className="rounded-2xl bg-[#F2F2F7] dark:bg-[#202227] border border-black/[0.05] dark:border-white/[0.06] p-3.5 text-left hover:bg-[#E5E5EA] dark:hover:bg-[#272A31] transition"
+              className="rounded-2xl cloud-surface p-3.5 text-left"
             >
               <Plus className="h-4 w-4 text-[#0A66FF] mb-2" />
-              <p className="text-xs font-medium text-zinc-900 dark:text-white">Report Issue</p>
+              <p className="text-xs font-medium cloud-text">Report Issue</p>
             </button>
 
             <button
               type="button"
               onClick={() => navigate('/team')}
-              className="rounded-2xl bg-[#F2F2F7] dark:bg-[#202227] border border-black/[0.05] dark:border-white/[0.06] p-3.5 text-left hover:bg-[#E5E5EA] dark:hover:bg-[#272A31] transition"
+              className="rounded-2xl cloud-surface p-3.5 text-left"
             >
               <Users className="h-4 w-4 text-[#EE3170] mb-2" />
-              <p className="text-xs font-medium text-zinc-900 dark:text-white">Invite Team</p>
+              <p className="text-xs font-medium cloud-text">Invite Team</p>
             </button>
           </div>
 
-          <div className="border-t border-black/[0.07] dark:border-white/[0.07] pt-3 space-y-2.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+          <div className="border-t cloud-border pt-3 space-y-2.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-medium cloud-text-muted">
               <Sparkles className="h-3.5 w-3.5 text-[#0A66FF]" />
               <span>Latest activity</span>
             </div>
             {(data?.recentActivities || []).slice(0, 2).map((act) => (
               <div key={act._id} className="flex items-center gap-2 text-[11px]">
                 <Avatar name={act.actorId?.name || 'U'} size="xs" />
-                <p className="truncate text-zinc-600 dark:text-zinc-300">
-                  <strong className="text-zinc-900 dark:text-white">{act.actorId?.name}</strong>{' '}
-                  {act.description}
+                <p className="truncate cloud-text-muted">
+                  <strong className="cloud-text">{act.actorId?.name}</strong> {act.description}
                 </p>
               </div>
             ))}

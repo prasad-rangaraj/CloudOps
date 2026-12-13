@@ -15,12 +15,14 @@
    - Duplicate email registration returns `409 Conflict`.
    - Incorrect password login returns `401 Unauthorized`.
    - `/api/auth/me` blocks unauthenticated requests (`401`) and returns user profile with valid Bearer token (`200`).
-2. **`workspace.test.js` (2 tests)**
+2. **`workspace.test.js` (3 tests)**
    - Creating a workspace assigns `owner` membership; cross-tenant access by non-members is blocked (`403`).
-   - Invitation token creation, acceptance, role promotion, and `403` enforcement when non-admin attempts to invite.
-3. **`incident.test.js` (2 tests)**
+   - Invitation token creation, acceptance, role promotion, owner-only admin invite governance (`403`), and non-owner `leave` workspace (`200` vs owner `400`).
+   - Pending invitation inbox (`GET /api/invitations/mine`) and 1-click accept by ID (`POST /api/invitations/:id/accept`).
+3. **`incident.test.js` (3 tests)**
    - Atomic sequential incident numbers (`INC-0001`, `INC-0002`), query filtering (`priority=critical`), and invalid ObjectId rejection (`400`).
    - Role enforcement: `viewer` receives `403` when attempting to update status or delete an incident; `owner` succeeds (`200`).
+   - Engineer self-claim on unassigned incidents (`200`) while still blocking priority edits (`403`).
 4. **`workflow.e2e.test.js` (1 end-to-end test)**
    - Full 11-step multi-user collaboration test:
      User A registers → creates workspace → invites User B → User B registers & accepts invite → User A creates incident → User A assigns to User B → User B receives notification → User B comments → User B moves to `in_progress` → User B resolves with summary → User A verifies resolved state, activity timeline, and analytics KPIs.
@@ -34,8 +36,8 @@
    - Form rendering, password visibility toggle, quick demo credential population, and Zod validation feedback on empty submission.
 2. **`RegisterPage.test.jsx` (1 test)**
    - Client-side validation for minimum name length and minimum password length.
-3. **`BadgePermissions.test.jsx` (2 tests)**
-   - Status/Priority/Role badge rendering and RBAC permission utility checks across `owner`, `admin`, `engineer`, and `viewer` roles.
+3. **`BadgePermissions.test.jsx` (3 tests)**
+   - Status/Priority/Role badge rendering, RBAC permission utility checks across `owner`, `admin`, `engineer`, and `viewer` roles, and Light/Dark `ThemeToggle` persistence.
 
 ## Known Limitations
 

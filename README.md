@@ -32,17 +32,19 @@ Development and cloud operations teams often manage technical incidents across d
 ### Core Modules
 - **Authentication & Onboarding**: JWT + bcryptjs authentication, password visibility toggle, Zod form validation, post-registration workspace creation or invitation acceptance.
 - **Main Dashboard**: Live MongoDB KPIs (Total, Open, In Progress, Resolved, Critical Active), clickable status/priority filters, 14-day creation vs. resolution trend chart, critical alerts, assigned incidents, and live team activity feed.
-- **Incident Management**: Full CRUD with atomic per-workspace IDs (`INC-0001`), search, multi-filter (status, priority, assignee), sorting, pagination, file attachments (Multer), and CSV export.
-- **Incident Collaboration**: Threaded comments with `@mentions`, resolution summary workflow, and immutable activity timeline.
-- **Real-Time Collaboration (Socket.IO)**: Authenticated workspace rooms, online member presence indicator, live comment & incident updates, and instant notification dropdowns.
-- **Analytics & Reports**: Recharts visualizations for created/resolved trends, open vs. resolved ratio, priority & category breakdowns, average resolution time, and engineer workload.
-- **Workspace & Profile Settings**: Configurable workspace permissions, incident defaults, owner-only deletion, profile editing, and password updates.
+- **Authentication & Onboarding**: JWT + bcryptjs authentication, password visibility toggle, Zod form validation, post-registration workspace creation, 1-click pending invitation inbox, and token invite acceptance.
+- **Apple Bento Dashboard**: Live MongoDB KPIs, segmented status ratio pills, dual-spline 14d/7d frequency chart, critical spotlight card, quick-filter active incidents (`All`, `Critical`, `Mine`), overlapping statistics bubbles, and live team activity feed.
+- **Incident Management**: Full CRUD with atomic per-workspace IDs (`INC-0001`), search, multi-filter (status, priority, category, environment, assignee), sorting, pagination, overdue SLA badges, file attachments with inline image previews, and CSV export.
+- **Incident Collaboration**: Threaded comments with `@mentions` (`Ctrl+Enter` shortcut), engineer self-claim on unassigned issues, resolution summary workflow, and immutable activity timeline.
+- **Real-Time Collaboration (Socket.IO)**: Authenticated workspace rooms, online member presence indicator, live comment & incident updates, instant notification dropdowns, and full `/notifications` history page.
+- **Analytics & Reports**: Interactive Recharts visualizations (click bars to filter incidents) for created/resolved trends, open vs. resolved ratio, priority & category breakdowns, average resolution time, and engineer workload.
+- **Workspace & Profile Settings**: Full-width Apple Light & Dark theme switcher, workspace logo branding, configurable visibility permissions, incident defaults, owner-only deletion, leave workspace for non-owners, profile editing, and password updates.
 
 ---
 
 ## Technology Stack
 
-- **Frontend**: React 18, Vite, React Router v6, Tailwind CSS (`#0B1020` dark theme), TanStack Query, React Hook Form, Zod, Axios, Recharts, Socket.IO Client, Lucide React
+- **Frontend**: React 18, Vite, React Router v6, Tailwind CSS (Apple Light `#F5F5F7` & Apple Dark `#0E0F12` Bento themes), TanStack Query, React Hook Form, Zod, Axios, Recharts, Socket.IO Client, Lucide React
 - **Backend**: Node.js, Express.js, MongoDB, Mongoose, JSON Web Tokens (`jsonwebtoken`), `bcryptjs`, Zod, Socket.IO, Multer, Helmet, `express-rate-limit`
 - **Testing & Tooling**: Vitest, Supertest, `mongodb-memory-server`, React Testing Library, Postman
 
@@ -69,7 +71,7 @@ cloudops/
 ├── client/                 # React + Vite frontend
 │   ├── src/components/     # Common UI, layout, dashboard, incident modals
 │   ├── src/context/        # Auth, Workspace, Socket.IO, Toast providers
-│   ├── src/pages/          # Auth, Dashboard, Incidents, Team, Analytics, Settings
+│   ├── src/pages/          # Auth, Dashboard, Incidents, Notifications, Team, Analytics, Settings
 │   ├── src/services/       # Axios API service modules
 │   └── src/test/           # React Testing Library suites
 ├── server/                 # Express + Mongoose + Socket.IO backend

@@ -13,7 +13,7 @@ export const Avatar = ({ name, src, size = 'md', className = '' }) => {
       <img
         src={src}
         alt={name}
-        className={`${sizes[size]} rounded-full object-cover border border-[white/[0.08]] ${className}`}
+        className={`${sizes[size]} rounded-full object-cover border cloud-border ${className}`}
       />
     );
   }

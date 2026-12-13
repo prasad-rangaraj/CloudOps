@@ -47,14 +47,14 @@ describe('Badges & Role Permissions', () => {
       </ThemeProvider>
     );
 
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
-    const btn = screen.getByRole('button', { name: /Switch to light theme/i });
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    const btn = screen.getByRole('button', { name: /Switch to dark theme/i });
     await user.click(btn);
-    expect(document.documentElement.classList.contains('dark')).toBe(false);
-    expect(localStorage.getItem('cloudops_theme')).toBe('light');
-
-    await user.click(screen.getByRole('button', { name: /Switch to dark theme/i }));
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     expect(localStorage.getItem('cloudops_theme')).toBe('dark');
+
+    await user.click(screen.getByRole('button', { name: /Switch to light theme/i }));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(localStorage.getItem('cloudops_theme')).toBe('light');
   });
 });

@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   Bar,
@@ -34,6 +35,7 @@ const CATEGORY_COLORS = ['#0A66FF', '#EE3170', '#8B5CF6', '#22C55E', '#F59E0B', 
 export const AnalyticsPage = () => {
   const { isDark } = useTheme();
   const { activeWorkspace, activeWorkspaceId } = useWorkspace();
+  const navigate = useNavigate();
   const toast = useToast();
 
   const { data, isLoading, error } = useQuery({
@@ -81,8 +83,8 @@ export const AnalyticsPage = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">Analytics & Reports</h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+          <h1 className="text-2xl font-bold cloud-text tracking-tight">Analytics & Reports</h1>
+          <p className="text-xs cloud-text-muted mt-0.5">
             Data-driven insights calculated directly from {activeWorkspace?.name} incidents
           </p>
         </div>
@@ -97,8 +99,8 @@ export const AnalyticsPage = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="cloud-card p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Average Resolution Time</p>
-            <p className="mt-2 text-2xl font-bold text-zinc-900 dark:text-white">
+            <p className="text-xs cloud-text-muted">Average Resolution Time</p>
+            <p className="mt-2 text-2xl font-bold cloud-text">
               {data?.kpis?.avgResolutionHours ?? 0} hrs
             </p>
           </div>
@@ -109,7 +111,7 @@ export const AnalyticsPage = () => {
 
         <div className="cloud-card p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Resolution Rate</p>
+            <p className="text-xs cloud-text-muted">Resolution Rate</p>
             <p className="mt-2 text-2xl font-bold text-emerald-400">
               {data?.openVsResolvedRatio?.resolutionRate ?? 0}%
             </p>
@@ -121,7 +123,7 @@ export const AnalyticsPage = () => {
 
         <div className="cloud-card p-5 flex items-center justify-between">
           <div>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Active Critical Incidents</p>
+            <p className="text-xs cloud-text-muted">Active Critical Incidents</p>
             <p className="mt-2 text-2xl font-bold text-red-400">
               {data?.kpis?.criticalIncidents ?? 0}
             </p>
@@ -135,10 +137,10 @@ export const AnalyticsPage = () => {
       {/* Created vs Resolved Over Time + Open vs Resolved Ratio */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="cloud-card p-5 lg:col-span-2">
-          <h2 className="text-sm font-semibold text-zinc-900 dark:text-white mb-1">
+          <h2 className="text-sm font-semibold cloud-text mb-1">
             Incidents Created vs Resolved Over Time
           </h2>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4">14-day operational trend</p>
+          <p className="text-xs cloud-text-muted mb-4">14-day operational trend</p>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data?.trend || []}>
@@ -177,8 +179,8 @@ export const AnalyticsPage = () => {
         </div>
 
         <div className="cloud-card p-5">
-          <h2 className="text-sm font-semibold text-zinc-900 dark:text-white mb-1">Open vs Resolved Ratio</h2>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4">Current workspace backlog split</p>
+          <h2 className="text-sm font-semibold cloud-text mb-1">Open vs Resolved Ratio</h2>
+          <p className="text-xs cloud-text-muted mb-4">Current workspace backlog split</p>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -215,8 +217,8 @@ export const AnalyticsPage = () => {
       {/* Priority, Category & Engineer Workload */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="cloud-card p-5">
-          <h2 className="text-sm font-semibold text-zinc-900 dark:text-white mb-1">Incidents by Priority</h2>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4">Distribution across severity tiers</p>
+          <h2 className="text-sm font-semibold cloud-text mb-1">Incidents by Priority</h2>
+          <p className="text-xs cloud-text-muted mb-4">Click a bar to filter incidents</p>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data?.byPriority || []}>
@@ -232,7 +234,15 @@ export const AnalyticsPage = () => {
                     color: isDark ? '#fff' : '#1d1d1f',
                   }}
                 />
-                <Bar dataKey="count" name="Incidents" radius={[6, 6, 0, 0]}>
+                <Bar
+                  dataKey="count"
+                  name="Incidents"
+                  radius={[6, 6, 0, 0]}
+                  cursor="pointer"
+                  onClick={(entry) => {
+                    if (entry?.priority) navigate(`/incidents?priority=${entry.priority}`);
+                  }}
+                >
                   {(data?.byPriority || []).map((entry) => (
                     <Cell
                       key={entry.priority}
@@ -246,8 +256,8 @@ export const AnalyticsPage = () => {
         </div>
 
         <div className="cloud-card p-5">
-          <h2 className="text-sm font-semibold text-zinc-900 dark:text-white mb-1">Incidents by Category</h2>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4">Root technical domain breakdown</p>
+          <h2 className="text-sm font-semibold cloud-text mb-1">Incidents by Category</h2>
+          <p className="text-xs cloud-text-muted mb-4">Click a bar to filter by domain</p>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data?.byCategory || []}>
@@ -263,7 +273,15 @@ export const AnalyticsPage = () => {
                     color: isDark ? '#fff' : '#1d1d1f',
                   }}
                 />
-                <Bar dataKey="count" name="Incidents" radius={[6, 6, 0, 0]}>
+                <Bar
+                  dataKey="count"
+                  name="Incidents"
+                  radius={[6, 6, 0, 0]}
+                  cursor="pointer"
+                  onClick={(entry) => {
+                    if (entry?.category) navigate(`/incidents?category=${entry.category}`);
+                  }}
+                >
                   {(data?.byCategory || []).map((entry, idx) => (
                     <Cell
                       key={entry.category}
@@ -279,8 +297,8 @@ export const AnalyticsPage = () => {
 
       {/* Engineer Workload */}
       <div className="cloud-card p-5">
-        <h2 className="text-sm font-semibold text-zinc-900 dark:text-white mb-1">Engineer Workload</h2>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4">
+        <h2 className="text-sm font-semibold cloud-text mb-1">Engineer Workload</h2>
+        <p className="text-xs cloud-text-muted mb-4">
           Assigned incidents per workspace member by resolution status
         </p>
         <div className="h-72">

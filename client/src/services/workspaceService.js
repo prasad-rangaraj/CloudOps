@@ -35,12 +35,20 @@ export const workspaceService = {
     const { data } = await api.delete(`/workspaces/${workspaceId}/members/${userId}`);
     return data;
   },
+  leaveWorkspace: async (workspaceId) => {
+    const { data } = await api.delete(`/workspaces/${workspaceId}/leave`);
+    return data;
+  },
   createInvitation: async (workspaceId, payload) => {
     const { data } = await api.post(`/workspaces/${workspaceId}/invitations`, payload);
     return data.data;
   },
   listInvitations: async (workspaceId) => {
     const { data } = await api.get(`/workspaces/${workspaceId}/invitations`);
+    return data.data.invitations;
+  },
+  listMyInvitations: async () => {
+    const { data } = await api.get('/invitations/mine');
     return data.data.invitations;
   },
   revokeInvitation: async (workspaceId, invitationId) => {
@@ -53,6 +61,10 @@ export const workspaceService = {
   },
   acceptInvitation: async (token) => {
     const { data } = await api.post('/invitations/accept', { token });
+    return data.data;
+  },
+  acceptInvitationById: async (invitationId) => {
+    const { data } = await api.post(`/invitations/${invitationId}/accept`);
     return data.data;
   },
   listActivities: async (workspaceId, limit = 25) => {

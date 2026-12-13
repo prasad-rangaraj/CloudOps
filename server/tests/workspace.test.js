@@ -84,5 +84,53 @@ describe('Workspace Isolation, Invitations & RBAC', () => {
 
     expect(promoteRes.status).toBe(200);
     expect(promoteRes.body.data.membership.role).toBe('admin');
+
+    // Admin cannot invite another admin (owner only)
+    const adminInviteAdmin = await request(app)
+      .post(`/api/workspaces/${workspaceId}/invitations`)
+      .set('Authorization', `Bearer ${engineer.token}`)
+      .send({ email: 'another@example.com', role: 'admin' });
+    expect(adminInviteAdmin.status).toBe(403);
+
+    // Non-owner can leave workspace; owner cannot leave
+    const ownerLeave = await request(app)
+      .delete(`/api/workspaces/${workspaceId}/leave`)
+      .set('Authorization', `Bearer ${owner.token}`);
+    expect(ownerLeave.status).toBe(400);
+
+    const memberLeave = await request(app)
+      .delete(`/api/workspaces/${workspaceId}/leave`)
+      .set('Authorization', `Bearer ${engineer.token}`);
+    expect(memberLeave.status).toBe(200);
+  });
+
+  it('lists pending invitations for authenticated user and allows 1-click accept by id', async () => {
+    const owner = await registerAndLogin('Owner2', 'owner2@example.com');
+    const invitee = await registerAndLogin('Invitee2', 'invitee2@example.com');
+
+    const wsRes = await request(app)
+      .post('/api/workspaces')
+      .set('Authorization', `Bearer ${owner.token}`)
+      .send({ name: 'SRE Hub' });
+    const workspaceId = wsRes.body.data.workspace._id;
+
+    const invRes = await request(app)
+      .post(`/api/workspaces/${workspaceId}/invitations`)
+      .set('Authorization', `Bearer ${owner.token}`)
+      .send({ email: 'invitee2@example.com', role: 'engineer' });
+    expect(invRes.status).toBe(201);
+
+    const mineRes = await request(app)
+      .get('/api/invitations/mine')
+      .set('Authorization', `Bearer ${invitee.token}`);
+    expect(mineRes.status).toBe(200);
+    expect(mineRes.body.data.invitations).toHaveLength(1);
+
+    const invId = mineRes.body.data.invitations[0]._id;
+    const acceptByIdRes = await request(app)
+      .post(`/api/invitations/${invId}/accept`)
+      .set('Authorization', `Bearer ${invitee.token}`);
+    expect(acceptByIdRes.status).toBe(200);
+    expect(acceptByIdRes.body.data.membership.role).toBe('engineer');
   });
 });

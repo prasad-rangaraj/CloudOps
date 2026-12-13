@@ -99,6 +99,18 @@ export const removeMember = asyncHandler(async (req, res) => {
   });
 });
 
+export const leaveWorkspace = asyncHandler(async (req, res) => {
+  await workspaceService.leaveWorkspace({
+    workspace: req.workspace,
+    membership: req.membership,
+    user: req.user,
+  });
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'You have left the workspace',
+  });
+});
+
 export const listActivities = asyncHandler(async (req, res) => {
   const limit = Math.min(Number(req.query.limit) || 25, 100);
   const activities = await Activity.find({ workspaceId: req.workspace._id })

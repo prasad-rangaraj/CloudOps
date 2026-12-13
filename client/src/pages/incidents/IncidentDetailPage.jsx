@@ -5,6 +5,7 @@ import {
   Activity,
   ArrowLeft,
   CheckCircle2,
+  Edit3,
   MessageSquare,
   Paperclip,
   Send,
@@ -18,6 +19,7 @@ import { workspaceService } from '../../services/workspaceService';
 import { Avatar } from '../../components/common/Avatar';
 import { PriorityBadge, StatusBadge } from '../../components/common/Badge';
 import { LoadingSkeleton } from '../../components/common/LoadingSkeleton';
+import { CreateIncidentModal } from '../../components/incidents/CreateIncidentModal';
 import { INCIDENT_PRIORITIES, INCIDENT_STATUSES } from '../../utils/constants';
 import { formatDateOnly, formatDateTime, formatRelativeTime } from '../../utils/formatters';
 import {
@@ -38,6 +40,7 @@ export const IncidentDetailPage = () => {
   const [commentText, setCommentText] = useState('');
   const [selectedMentions, setSelectedMentions] = useState([]);
   const [resolutionDraft, setResolutionDraft] = useState('');
+  const [editOpen, setEditOpen] = useState(false);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['incident', id],
@@ -154,26 +157,38 @@ export const IncidentDetailPage = () => {
         <button
           type="button"
           onClick={() => navigate('/incidents')}
-          className="inline-flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-white self-start"
+          className="inline-flex items-center gap-2 text-xs font-medium cloud-text-muted hover:opacity-80 self-start"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Incidents
         </button>
 
-        {canDelete && (
-          <button
-            type="button"
-            onClick={() => {
-              if (window.confirm(`Delete ${incident.incidentNumber}? This cannot be undone.`)) {
-                deleteMutation.mutate();
-              }
-            }}
-            className="cloud-btn-secondary text-xs text-red-400 border-red-500/30 hover:bg-red-500/10 self-start sm:self-auto"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-            Delete Incident
-          </button>
-        )}
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          {canManage && (
+            <button
+              type="button"
+              onClick={() => setEditOpen(true)}
+              className="cloud-btn-secondary text-xs"
+            >
+              <Edit3 className="h-3.5 w-3.5" />
+              Edit Details
+            </button>
+          )}
+          {canDelete && (
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm(`Delete ${incident.incidentNumber}? This cannot be undone.`)) {
+                  deleteMutation.mutate();
+                }
+              }}
+              className="cloud-btn-secondary text-xs text-red-400 border-red-500/30 hover:bg-red-500/10"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Delete Incident
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -181,52 +196,62 @@ export const IncidentDetailPage = () => {
         <div className="lg:col-span-2 space-y-6">
           <div className="cloud-card p-6 space-y-4">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="rounded-md bg-[#F2F2F7] dark:bg-[#202227] border border-[white/[0.08]] px-2.5 py-1 font-mono text-xs font-semibold text-blue-400">
+              <span className="rounded-md cloud-surface border cloud-border px-2.5 py-1 font-mono text-xs font-semibold text-blue-400">
                 {incident.incidentNumber}
               </span>
               <PriorityBadge priority={incident.priority} />
               <StatusBadge status={incident.status} />
-              <span className="rounded-md bg-[#F2F2F7] dark:bg-[#202227] border border-[white/[0.08]] px-2 py-0.5 text-xs capitalize text-zinc-700 dark:text-zinc-300">
+              <span className="rounded-md cloud-surface border cloud-border px-2 py-0.5 text-xs capitalize cloud-text-muted">
                 {incident.category}
               </span>
-              <span className="rounded-md bg-[#F2F2F7] dark:bg-[#202227] border border-[white/[0.08]] px-2 py-0.5 text-xs capitalize text-zinc-700 dark:text-zinc-300">
+              <span className="rounded-md cloud-surface border cloud-border px-2 py-0.5 text-xs capitalize cloud-text-muted">
                 {incident.environment}
               </span>
             </div>
 
-            <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white leading-snug">
+            <h1 className="text-xl sm:text-2xl font-bold cloud-text leading-snug">
               {incident.title}
             </h1>
 
-            <div className="rounded-lg bg-[#F2F2F7] dark:bg-[#202227] border border-[white/[0.08]] p-4">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2">
+            <div className="rounded-lg cloud-surface border cloud-border p-4">
+              <h2 className="text-xs font-semibold uppercase tracking-wider cloud-text-muted mb-2">
                 Description
               </h2>
-              <p className="text-sm text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap leading-relaxed">
+              <p className="text-sm cloud-text whitespace-pre-wrap leading-relaxed">
                 {incident.description}
               </p>
             </div>
 
             {incident.attachments?.length > 0 && (
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-2 flex items-center gap-1.5">
+                <h3 className="text-xs font-semibold uppercase tracking-wider cloud-text-muted mb-2 flex items-center gap-1.5">
                   <Paperclip className="h-3.5 w-3.5" />
                   Attachments ({incident.attachments.length})
                 </h3>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-3">
                   {incident.attachments.map((att) => {
                     const baseOrigin = import.meta.env.VITE_SOCKET_URL || '';
                     const href = att.url?.startsWith('http') ? att.url : `${baseOrigin}${att.url}`;
+                    const isImage = att.mimeType?.startsWith('image/');
                     return (
                       <a
                         key={att._id || att.filename}
                         href={href}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-2 rounded-lg border border-[white/[0.08]] bg-[#F2F2F7] dark:bg-[#202227] px-3 py-1.5 text-xs text-blue-400 hover:border-[#0A66FF]"
+                        className="group inline-flex flex-col gap-1.5 rounded-xl border cloud-border cloud-surface p-2 text-xs text-[#0A66FF] hover:border-[#0A66FF] transition"
                       >
-                        <Paperclip className="h-3.5 w-3.5" />
-                        {att.originalName}
+                        {isImage && (
+                          <img
+                            src={href}
+                            alt={att.originalName}
+                            className="h-24 w-36 rounded-lg object-cover border cloud-border"
+                          />
+                        )}
+                        <span className="inline-flex items-center gap-1.5 px-1">
+                          <Paperclip className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate max-w-[140px]">{att.originalName}</span>
+                        </span>
                       </a>
                     );
                   })}
@@ -266,7 +291,7 @@ export const IncidentDetailPage = () => {
                     </div>
                   </form>
                 ) : (
-                  <p className="text-sm text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap">
+                  <p className="text-sm cloud-text whitespace-pre-wrap">
                     {incident.resolution || 'No resolution details recorded yet.'}
                   </p>
                 )}
@@ -278,41 +303,41 @@ export const IncidentDetailPage = () => {
           <div className="cloud-card p-6 space-y-4">
             <div className="flex items-center gap-2">
               <MessageSquare className="h-4 w-4 text-[#0A66FF]" />
-              <h2 className="text-sm font-semibold text-zinc-900 dark:text-white">
+              <h2 className="text-sm font-semibold cloud-text">
                 Discussion ({comments.length})
               </h2>
             </div>
 
             <div className="space-y-3">
               {comments.length === 0 ? (
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 py-2">
+                <p className="text-xs cloud-text-muted py-2">
                   No comments yet. Start investigating or leave an update for your team.
                 </p>
               ) : (
                 comments.map((comment) => (
                   <div
                     key={comment._id}
-                    className="rounded-lg border border-[white/[0.08]] bg-[#F2F2F7] dark:bg-[#202227] p-4 space-y-2"
+                    className="rounded-lg border cloud-border cloud-surface p-4 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
                         <Avatar name={comment.authorId?.name || 'User'} size="sm" />
                         <div>
-                          <span className="text-xs font-semibold text-zinc-900 dark:text-white">
+                          <span className="text-xs font-semibold cloud-text">
                             {comment.authorId?.name}
                           </span>
                           {comment.authorId?.jobTitle && (
-                            <span className="ml-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+                            <span className="ml-2 text-[11px] cloud-text-muted">
                               {comment.authorId.jobTitle}
                             </span>
                           )}
                         </div>
                       </div>
-                      <span className="text-[11px] text-zinc-500">
+                      <span className="text-[11px] cloud-text-subtle">
                         {formatRelativeTime(comment.createdAt)}
                       </span>
                     </div>
-                    <p className="text-sm text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap leading-relaxed">
+                    <p className="text-sm cloud-text whitespace-pre-wrap leading-relaxed">
                       {comment.content}
                     </p>
                     {comment.mentions?.length > 0 && (
@@ -320,7 +345,7 @@ export const IncidentDetailPage = () => {
                         {comment.mentions.map((m) => (
                           <span
                             key={m._id}
-                            className="rounded bg-[#0A66FF]/15 px-2 py-0.5 text-[11px] text-blue-300"
+                            className="rounded bg-[#0A66FF]/15 px-2 py-0.5 text-[11px] text-[#0A66FF]"
                           >
                             @{m.name}
                           </span>
@@ -332,19 +357,25 @@ export const IncidentDetailPage = () => {
               )}
             </div>
 
-            {canComment && (
-              <form onSubmit={handleAddComment} className="border-t border-[white/[0.08]] pt-4 space-y-3">
+            {canComment ? (
+              <form onSubmit={handleAddComment} className="border-t cloud-border pt-4 space-y-3">
                 <textarea
                   rows={3}
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
-                  placeholder="Write an investigation update or reply..."
+                  onKeyDown={(e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && commentText.trim()) {
+                      e.preventDefault();
+                      handleAddComment(e);
+                    }
+                  }}
+                  placeholder="Write an investigation update or reply... (Ctrl+Enter to post)"
                   className="cloud-input"
                 />
 
                 {members.length > 1 && (
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400 mr-1">Mention:</span>
+                    <span className="text-[11px] cloud-text-muted mr-1">Mention:</span>
                     {members
                       .filter((m) => m.user._id !== user?._id)
                       .map((m) => {
@@ -356,8 +387,8 @@ export const IncidentDetailPage = () => {
                             onClick={() => toggleMention(m.user._id)}
                             className={`rounded-full px-2.5 py-0.5 text-[11px] border transition ${
                               active
-                                ? 'border-[#0A66FF] bg-[#0A66FF]/20 text-blue-300'
-                                : 'border-[white/[0.08]] bg-[#F2F2F7] dark:bg-[#202227] text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:text-zinc-200'
+                                ? 'border-[#0A66FF] bg-[#0A66FF]/20 text-[#0A66FF]'
+                                : 'cloud-border cloud-surface cloud-text-muted hover:cloud-text'
                             }`}
                           >
                             @{m.user.name}
@@ -378,6 +409,10 @@ export const IncidentDetailPage = () => {
                   </button>
                 </div>
               </form>
+            ) : (
+              <p className="border-t cloud-border pt-3 text-xs cloud-text-muted">
+                Commenting is restricted for viewers in this workspace&apos;s settings.
+              </p>
             )}
           </div>
 
@@ -385,17 +420,17 @@ export const IncidentDetailPage = () => {
           <div className="cloud-card p-6 space-y-4">
             <div className="flex items-center gap-2">
               <Activity className="h-4 w-4 text-[#0A66FF]" />
-              <h2 className="text-sm font-semibold text-zinc-900 dark:text-white">Activity Timeline</h2>
+              <h2 className="text-sm font-semibold cloud-text">Activity Timeline</h2>
             </div>
             <div className="space-y-3">
               {activities.map((act) => (
                 <div key={act._id} className="flex items-start gap-3 text-xs">
                   <span className="mt-1.5 h-2 w-2 rounded-full bg-[#0A66FF] shrink-0" />
                   <div className="flex-1">
-                    <p className="text-zinc-800 dark:text-zinc-200">
+                    <p className="cloud-text">
                       <strong>{act.actorId?.name}</strong> {act.description}
                     </p>
-                    <p className="text-[11px] text-zinc-500 mt-0.5">
+                    <p className="text-[11px] cloud-text-subtle mt-0.5">
                       {formatDateTime(act.createdAt)}
                     </p>
                   </div>
@@ -408,12 +443,12 @@ export const IncidentDetailPage = () => {
         {/* Right Sidebar */}
         <div className="space-y-4">
           <div className="cloud-card p-5 space-y-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <h2 className="text-xs font-semibold uppercase tracking-wider cloud-text-muted">
               Incident Details
             </h2>
 
             <div>
-              <label className="block text-xs text-zinc-500 dark:text-zinc-400 mb-1.5">Status</label>
+              <label className="block text-xs cloud-text-muted mb-1.5">Status</label>
               <select
                 value={incident.status}
                 disabled={!canChangeStatus || updateMutation.isPending}
@@ -429,7 +464,7 @@ export const IncidentDetailPage = () => {
             </div>
 
             <div>
-              <label className="block text-xs text-zinc-500 dark:text-zinc-400 mb-1.5">Priority</label>
+              <label className="block text-xs cloud-text-muted mb-1.5">Priority</label>
               <select
                 value={incident.priority}
                 disabled={!canManage || updateMutation.isPending}
@@ -445,7 +480,19 @@ export const IncidentDetailPage = () => {
             </div>
 
             <div>
-              <label className="block text-xs text-zinc-500 dark:text-zinc-400 mb-1.5">Assigned Engineer</label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs cloud-text-muted">Assigned Engineer</label>
+                {role === 'engineer' && !incident.assigneeId && (
+                  <button
+                    type="button"
+                    disabled={updateMutation.isPending}
+                    onClick={() => updateMutation.mutate({ assigneeId: user?._id })}
+                    className="text-[11px] font-medium text-[#0A66FF] hover:underline"
+                  >
+                    Assign to me
+                  </button>
+                )}
+              </div>
               <select
                 value={incident.assigneeId?._id || ''}
                 disabled={!canManage || updateMutation.isPending}
@@ -463,33 +510,47 @@ export const IncidentDetailPage = () => {
               </select>
             </div>
 
-            <div className="border-t border-[white/[0.08]] pt-4 space-y-3 text-xs">
+            <div className="border-t cloud-border pt-4 space-y-3 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-zinc-500 dark:text-zinc-400">Reporter</span>
+                <span className="cloud-text-muted">Reporter</span>
                 <div className="flex items-center gap-2">
                   <Avatar name={incident.reporterId?.name || 'U'} size="xs" />
-                  <span className="text-zinc-800 dark:text-zinc-200 font-medium">{incident.reporterId?.name}</span>
+                  <span className="cloud-text font-medium">{incident.reporterId?.name}</span>
                 </div>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-zinc-500 dark:text-zinc-400">Created</span>
-                <span className="text-zinc-800 dark:text-zinc-200">{formatDateTime(incident.createdAt)}</span>
+                <span className="cloud-text-muted">Created</span>
+                <span className="cloud-text">{formatDateTime(incident.createdAt)}</span>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-zinc-500 dark:text-zinc-400">Last Updated</span>
-                <span className="text-zinc-800 dark:text-zinc-200">{formatDateTime(incident.updatedAt)}</span>
+                <span className="cloud-text-muted">Last Updated</span>
+                <span className="cloud-text">{formatDateTime(incident.updatedAt)}</span>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-zinc-500 dark:text-zinc-400">Due Date</span>
-                <span className="text-zinc-800 dark:text-zinc-200">{formatDateOnly(incident.dueDate)}</span>
+                <span className="cloud-text-muted">Due Date</span>
+                <span
+                  className={
+                    incident.dueDate &&
+                    incident.status !== 'resolved' &&
+                    new Date(incident.dueDate) < new Date()
+                      ? 'font-semibold text-[#EE3170]'
+                      : 'cloud-text'
+                  }
+                >
+                  {formatDateOnly(incident.dueDate)}
+                  {incident.dueDate &&
+                    incident.status !== 'resolved' &&
+                    new Date(incident.dueDate) < new Date() &&
+                    ' (Overdue)'}
+                </span>
               </div>
 
               {incident.resolvedAt && (
                 <div className="flex items-center justify-between">
-                  <span className="text-zinc-500 dark:text-zinc-400">Resolved At</span>
+                  <span className="cloud-text-muted">Resolved At</span>
                   <span className="text-emerald-400">{formatDateTime(incident.resolvedAt)}</span>
                 </div>
               )}
@@ -497,6 +558,12 @@ export const IncidentDetailPage = () => {
           </div>
         </div>
       </div>
+
+      <CreateIncidentModal
+        isOpen={editOpen}
+        onClose={() => setEditOpen(false)}
+        initialData={incident}
+      />
     </div>
   );
 };

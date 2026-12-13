@@ -8,7 +8,10 @@ import { createNotification } from './notificationService.js';
 
 const INVITE_TTL_DAYS = 7;
 
-export const createInvitation = async ({ workspace, email, role, invitedByUser }) => {
+export const createInvitation = async ({ workspace, email, role, invitedByUser, actorRole }) => {
+  if (role === 'admin' && actorRole !== 'owner') {
+    throw new ApiError(403, 'Only workspace owners can invite new admins', 'FORBIDDEN');
+  }
   const normalizedEmail = email.toLowerCase();
 
   // Check if user is already a member
@@ -138,6 +141,62 @@ export const acceptInvitation = async ({ rawToken, user }) => {
     userId: user._id,
   });
 
+  if (existingMembership) {
+    throw new ApiError(409, 'You are already a member of this workspace', 'CONFLICT');
+  }
+
+  const membership = await Membership.create({
+    workspaceId: invitation.workspaceId._id,
+    userId: user._id,
+    role: invitation.role,
+  });
+
+  invitation.acceptedAt = new Date();
+  await invitation.save();
+
+  await recordActivity({
+    workspaceId: invitation.workspaceId._id,
+    actorId: user._id,
+    action: 'member.joined',
+    description: `${user.name} joined workspace as ${invitation.role}`,
+  });
+
+  return {
+    workspace: invitation.workspaceId,
+    membership,
+  };
+};
+
+export const listMyPendingInvitations = async (email) => {
+  return Invitation.find({
+    email: email.toLowerCase(),
+    acceptedAt: null,
+    expiresAt: { $gt: new Date() },
+  })
+    .populate('workspaceId', 'name slug description logo')
+    .populate('invitedBy', 'name email')
+    .sort({ createdAt: -1 });
+};
+
+export const acceptInvitationById = async ({ invitationId, user }) => {
+  const invitation = await Invitation.findById(invitationId).populate('workspaceId');
+  if (!invitation || !invitation.workspaceId) {
+    throw new ApiError(404, 'Invitation not found', 'NOT_FOUND');
+  }
+  if (invitation.acceptedAt) {
+    throw new ApiError(409, 'This invitation has already been accepted', 'CONFLICT');
+  }
+  if (invitation.expiresAt < new Date()) {
+    throw new ApiError(400, 'This invitation has expired', 'INVITATION_EXPIRED');
+  }
+  if (invitation.email.toLowerCase() !== user.email.toLowerCase()) {
+    throw new ApiError(403, `This invitation was issued for ${invitation.email}`, 'EMAIL_MISMATCH');
+  }
+
+  const existingMembership = await Membership.findOne({
+    workspaceId: invitation.workspaceId._id,
+    userId: user._id,
+  });
   if (existingMembership) {
     throw new ApiError(409, 'You are already a member of this workspace', 'CONFLICT');
   }

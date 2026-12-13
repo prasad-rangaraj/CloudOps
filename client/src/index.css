@@ -2,30 +2,47 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+:root,
+[data-theme='light'] {
+  color-scheme: light;
   --apple-bg: #f5f5f7;
+  --apple-header: rgba(255, 255, 255, 0.85);
   --apple-card: #ffffff;
   --apple-surface: #f2f2f7;
   --apple-surface-hover: #e5e5ea;
-  --apple-pill: #e5e5ea;
+  --apple-pill-track: #e5e5ea;
+  --apple-pill-active: #ffffff;
+  --apple-badge-bg: #ffffff;
   --apple-border: rgba(0, 0, 0, 0.08);
+  --apple-border-strong: rgba(0, 0, 0, 0.16);
   --apple-text: #1d1d1f;
   --apple-text-muted: #6e6e73;
   --apple-text-subtle: #86868b;
-  --apple-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  --apple-contrast-bg: #1d1d1f;
+  --apple-contrast-text: #ffffff;
+  --apple-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  --apple-overlay: rgba(0, 0, 0, 0.35);
 }
 
-.dark {
+[data-theme='dark'] {
+  color-scheme: dark;
   --apple-bg: #0e0f12;
+  --apple-header: rgba(14, 15, 18, 0.88);
   --apple-card: #17181c;
   --apple-surface: #202227;
   --apple-surface-hover: #2a2d35;
-  --apple-pill: #2c2e36;
+  --apple-pill-track: #17181c;
+  --apple-pill-active: #2c2e36;
+  --apple-badge-bg: #2e313b;
   --apple-border: rgba(255, 255, 255, 0.08);
+  --apple-border-strong: rgba(255, 255, 255, 0.18);
   --apple-text: #f5f5f7;
   --apple-text-muted: #a1a1aa;
   --apple-text-subtle: #71717a;
+  --apple-contrast-bg: #ffffff;
+  --apple-contrast-text: #18181b;
   --apple-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  --apple-overlay: rgba(0, 0, 0, 0.7);
 }
 
 @layer base {
@@ -49,47 +66,121 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: var(--apple-pill);
+    background: var(--apple-pill-track);
     border-radius: 9999px;
   }
 }
 
-.cloud-card {
-  background-color: var(--apple-card);
-  border: 1px solid var(--apple-border);
-  box-shadow: var(--apple-shadow);
-  @apply rounded-[22px] transition-colors;
+@layer components {
+  .cloud-page {
+    background-color: var(--apple-bg);
+    color: var(--apple-text);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .cloud-header {
+    background-color: var(--apple-header);
+    border-bottom: 1px solid var(--apple-border);
+  }
+
+  .cloud-card {
+    background-color: var(--apple-card);
+    border: 1px solid var(--apple-border);
+    box-shadow: var(--apple-shadow);
+    @apply rounded-[22px] transition-colors;
+  }
+
+  .cloud-panel {
+    background-color: var(--apple-surface);
+    border: 1px solid var(--apple-border);
+    @apply rounded-2xl transition-colors;
+  }
+
+  .cloud-surface {
+    background-color: var(--apple-surface);
+    border: 1px solid var(--apple-border);
+    color: var(--apple-text);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .cloud-surface:hover {
+    background-color: var(--apple-surface-hover);
+  }
+
+  .cloud-input {
+    background-color: var(--apple-bg);
+    border: 1px solid var(--apple-border);
+    color: var(--apple-text);
+    @apply w-full rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#0A66FF] focus:ring-1 focus:ring-[#0A66FF]/50 transition;
+  }
+
+  .cloud-input::placeholder {
+    color: var(--apple-text-subtle);
+  }
+
+  .cloud-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#0A66FF] px-4 py-2 text-sm font-medium text-white hover:bg-[#0055E6] focus:outline-none focus:ring-2 focus:ring-[#0A66FF]/50 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-sm;
+  }
+
+  .cloud-btn-secondary {
+    background-color: var(--apple-surface);
+    border: 1px solid var(--apple-border);
+    color: var(--apple-text);
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition;
+  }
+
+  .cloud-btn-secondary:hover {
+    background-color: var(--apple-surface-hover);
+  }
+
+  .cloud-icon-btn {
+    background-color: var(--apple-surface);
+    border: 1px solid var(--apple-border);
+    color: var(--apple-text-muted);
+    @apply flex items-center justify-center rounded-full transition;
+  }
+
+  .cloud-icon-btn:hover {
+    background-color: var(--apple-surface-hover);
+    color: var(--apple-text);
+  }
+
+  .cloud-popover {
+    background-color: var(--apple-card);
+    border: 1px solid var(--apple-border);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.18);
+  }
 }
 
-.cloud-panel {
-  background-color: var(--apple-surface);
-  border: 1px solid var(--apple-border);
-  @apply rounded-2xl transition-colors;
-}
-
-.cloud-input {
-  background-color: var(--apple-bg);
-  border: 1px solid var(--apple-border);
+.cloud-text {
   color: var(--apple-text);
-  @apply w-full rounded-xl px-3.5 py-2.5 text-sm placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-[#0A66FF] focus:ring-1 focus:ring-[#0A66FF]/50 transition;
 }
 
-.cloud-btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#0A66FF] px-4 py-2 text-sm font-medium text-white hover:bg-[#0055E6] focus:outline-none focus:ring-2 focus:ring-[#0A66FF]/50 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-sm;
+.cloud-text-muted {
+  color: var(--apple-text-muted);
 }
 
-.cloud-btn-secondary {
+.cloud-text-subtle {
+  color: var(--apple-text-subtle);
+}
+
+.cloud-border {
+  border-color: var(--apple-border);
+}
+
+.cloud-divide > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--apple-border);
+}
+
+.cloud-row-hover:hover {
   background-color: var(--apple-surface);
-  border: 1px solid var(--apple-border);
-  color: var(--apple-text);
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium hover:opacity-85 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition;
 }
 
 .apple-striped {
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(120, 120, 128, 0.16),
-    rgba(120, 120, 128, 0.16) 4px,
+    rgba(120, 120, 128, 0.14),
+    rgba(120, 120, 128, 0.14) 4px,
     rgba(120, 120, 128, 0.04) 4px,
     rgba(120, 120, 128, 0.04) 8px
   );

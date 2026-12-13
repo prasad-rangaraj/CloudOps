@@ -20,7 +20,12 @@ import { Pagination } from '../../components/common/Pagination';
 import { LoadingSkeleton } from '../../components/common/LoadingSkeleton';
 import { EmptyState } from '../../components/common/EmptyState';
 import { CreateIncidentModal } from '../../components/incidents/CreateIncidentModal';
-import { INCIDENT_PRIORITIES, INCIDENT_STATUSES } from '../../utils/constants';
+import {
+  INCIDENT_CATEGORIES,
+  INCIDENT_ENVIRONMENTS,
+  INCIDENT_PRIORITIES,
+  INCIDENT_STATUSES,
+} from '../../utils/constants';
 import { formatDateTime } from '../../utils/formatters';
 import { canDeleteIncidents, isManagerRole } from '../../utils/permissions';
 
@@ -35,6 +40,8 @@ export const IncidentsPage = () => {
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [status, setStatus] = useState(searchParams.get('status') || 'all');
   const [priority, setPriority] = useState(searchParams.get('priority') || 'all');
+  const [category, setCategory] = useState(searchParams.get('category') || 'all');
+  const [environment, setEnvironment] = useState(searchParams.get('environment') || 'all');
   const [assigneeId, setAssigneeId] = useState(searchParams.get('assigneeId') || 'all');
   const [sortBy, setSortBy] = useState(searchParams.get('sortBy') || 'createdAt');
   const [sortOrder, setSortOrder] = useState(searchParams.get('sortOrder') || 'desc');
@@ -46,6 +53,8 @@ export const IncidentsPage = () => {
   useEffect(() => {
     setStatus(searchParams.get('status') || 'all');
     setPriority(searchParams.get('priority') || 'all');
+    setCategory(searchParams.get('category') || 'all');
+    setEnvironment(searchParams.get('environment') || 'all');
     setAssigneeId(searchParams.get('assigneeId') || 'all');
     if (searchParams.get('search') !== null) {
       setSearch(searchParams.get('search') || '');
@@ -74,12 +83,14 @@ export const IncidentsPage = () => {
     queryKey: [
       'incidents',
       activeWorkspaceId,
-      { status, priority, assigneeId, search: debouncedSearch, sortBy, sortOrder, page },
+      { status, priority, category, environment, assigneeId, search: debouncedSearch, sortBy, sortOrder, page },
     ],
     queryFn: () =>
       incidentService.listIncidents(activeWorkspaceId, {
         status,
         priority,
+        category,
+        environment,
         assigneeId,
         search: debouncedSearch,
         sortBy,
@@ -126,8 +137,8 @@ export const IncidentsPage = () => {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">Incidents</h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+          <h1 className="text-2xl font-bold cloud-text tracking-tight">Incidents</h1>
+          <p className="text-xs cloud-text-muted mt-0.5">
             Track, triage, assign, and resolve technical issues across your workspace
           </p>
         </div>
@@ -149,9 +160,9 @@ export const IncidentsPage = () => {
       </div>
 
       {/* Filter Bar */}
-      <div className="cloud-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="relative lg:col-span-2">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-500" />
+      <div className="cloud-card p-4 flex flex-col xl:flex-row xl:items-center gap-3">
+        <div className="relative flex-1 min-w-[220px]">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 cloud-text-subtle" />
           <input
             type="text"
             value={search}
@@ -160,45 +171,79 @@ export const IncidentsPage = () => {
               setPage(1);
             }}
             placeholder="Search INC-0001, title, description..."
-            className="cloud-input pl-9"
+            className="cloud-input pl-10"
           />
         </div>
 
-        <select
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value);
-            updateFilterParam('status', e.target.value);
-          }}
-          className="cloud-input"
-          aria-label="Filter by status"
-        >
-          <option value="all">All Statuses</option>
-          {INCIDENT_STATUSES.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
-          ))}
-        </select>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 shrink-0">
+          <select
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              updateFilterParam('status', e.target.value);
+            }}
+            className="cloud-input"
+            aria-label="Filter by status"
+          >
+            <option value="all">All Statuses</option>
+            {INCIDENT_STATUSES.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </select>
 
-        <select
-          value={priority}
-          onChange={(e) => {
-            setPriority(e.target.value);
-            updateFilterParam('priority', e.target.value);
-          }}
-          className="cloud-input"
-          aria-label="Filter by priority"
-        >
-          <option value="all">All Priorities</option>
-          {INCIDENT_PRIORITIES.map((p) => (
-            <option key={p.value} value={p.value}>
-              {p.label}
-            </option>
-          ))}
-        </select>
+          <select
+            value={priority}
+            onChange={(e) => {
+              setPriority(e.target.value);
+              updateFilterParam('priority', e.target.value);
+            }}
+            className="cloud-input"
+            aria-label="Filter by priority"
+          >
+            <option value="all">All Priorities</option>
+            {INCIDENT_PRIORITIES.map((p) => (
+              <option key={p.value} value={p.value}>
+                {p.label}
+              </option>
+            ))}
+          </select>
 
-        <div className="flex gap-2">
+          <select
+            value={category}
+            onChange={(e) => {
+              setCategory(e.target.value);
+              updateFilterParam('category', e.target.value);
+            }}
+            className="cloud-input"
+            aria-label="Filter by category"
+          >
+            <option value="all">All Categories</option>
+            {INCIDENT_CATEGORIES.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={environment}
+            onChange={(e) => {
+              setEnvironment(e.target.value);
+              updateFilterParam('environment', e.target.value);
+            }}
+            className="cloud-input"
+            aria-label="Filter by environment"
+          >
+            <option value="all">All Envs</option>
+            {INCIDENT_ENVIRONMENTS.map((env) => (
+              <option key={env.value} value={env.value}>
+                {env.label}
+              </option>
+            ))}
+          </select>
+
           <select
             value={assigneeId}
             onChange={(e) => {
@@ -256,6 +301,8 @@ export const IncidentsPage = () => {
                     setSearch('');
                     setStatus('all');
                     setPriority('all');
+                    setCategory('all');
+                    setEnvironment('all');
                     setAssigneeId('all');
                     setSearchParams({});
                   }}
@@ -270,7 +317,7 @@ export const IncidentsPage = () => {
           <>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[white/[0.08]] bg-[#F2F2F7] dark:bg-[#202227] text-zinc-500 dark:text-zinc-400">
+                <thead className="border-b cloud-border cloud-surface cloud-text-muted">
                   <tr>
                     <th className="px-4 py-3 font-medium">ID</th>
                     <th className="px-4 py-3 font-medium">Title</th>
@@ -282,19 +329,28 @@ export const IncidentsPage = () => {
                     <th className="px-4 py-3 font-medium text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[white/[0.08]]">
+                <tbody className="divide-y cloud-divide">
                   {incidents.map((inc) => (
                     <tr
                       key={inc._id}
                       onClick={() => navigate(`/incidents/${inc._id}`)}
-                      className="cursor-pointer hover:bg-[white/[0.06]]/45 transition"
+                      className="cursor-pointer cloud-row-hover transition"
                     >
                       <td className="px-4 py-3.5 font-mono font-semibold text-blue-400 whitespace-nowrap">
                         {inc.incidentNumber}
                       </td>
                       <td className="px-4 py-3.5 max-w-[260px]">
-                        <p className="truncate font-medium text-zinc-900 dark:text-zinc-100">{inc.title}</p>
-                        <p className="text-[11px] text-zinc-500 capitalize">
+                        <div className="flex items-center gap-2">
+                          <p className="truncate font-medium cloud-text">{inc.title}</p>
+                          {inc.dueDate &&
+                            inc.status !== 'resolved' &&
+                            new Date(inc.dueDate) < new Date() && (
+                              <span className="shrink-0 rounded-full bg-[#EE3170]/15 px-2 py-0.5 text-[10px] font-semibold text-[#EE3170]">
+                                Overdue
+                              </span>
+                            )}
+                        </div>
+                        <p className="text-[11px] cloud-text-subtle capitalize">
                           {inc.category} · {inc.environment}
                         </p>
                       </td>
@@ -304,13 +360,13 @@ export const IncidentsPage = () => {
                       <td className="px-4 py-3.5 whitespace-nowrap">
                         <StatusBadge status={inc.status} />
                       </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap text-zinc-700 dark:text-zinc-300">
-                        {inc.assigneeId?.name || <span className="text-zinc-500">Unassigned</span>}
+                      <td className="px-4 py-3.5 whitespace-nowrap cloud-text-muted">
+                        {inc.assigneeId?.name || <span className="cloud-text-subtle">Unassigned</span>}
                       </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap text-zinc-700 dark:text-zinc-300">
+                      <td className="px-4 py-3.5 whitespace-nowrap cloud-text-muted">
                         {inc.reporterId?.name || '—'}
                       </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap text-zinc-500 dark:text-zinc-400">
+                      <td className="px-4 py-3.5 whitespace-nowrap cloud-text-muted">
                         {formatDateTime(inc.createdAt)}
                       </td>
                       <td
@@ -321,7 +377,7 @@ export const IncidentsPage = () => {
                           <button
                             type="button"
                             onClick={() => navigate(`/incidents/${inc._id}`)}
-                            className="rounded-md p-1.5 text-zinc-500 dark:text-zinc-400 hover:bg-[white/[0.06]] hover:text-white"
+                            className="rounded-md p-1.5 cloud-text-muted cloud-row-hover hover:text-[#0A66FF]"
                             title="View incident"
                           >
                             <Eye className="h-4 w-4" />
@@ -330,7 +386,7 @@ export const IncidentsPage = () => {
                             <button
                               type="button"
                               onClick={() => setEditingIncident(inc)}
-                              className="rounded-md p-1.5 text-zinc-500 dark:text-zinc-400 hover:bg-[white/[0.06]] hover:text-blue-400"
+                              className="rounded-md p-1.5 cloud-text-muted cloud-row-hover hover:text-blue-400"
                               title="Edit incident"
                             >
                               <Edit3 className="h-4 w-4" />
@@ -344,7 +400,7 @@ export const IncidentsPage = () => {
                                   deleteMutation.mutate(inc._id);
                                 }
                               }}
-                              className="rounded-md p-1.5 text-zinc-500 dark:text-zinc-400 hover:bg-red-500/10 hover:text-red-400"
+                              className="rounded-md p-1.5 cloud-text-muted hover:bg-red-500/10 hover:text-red-400"
                               title="Delete incident"
                             >
                               <Trash2 className="h-4 w-4" />

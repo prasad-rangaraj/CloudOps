@@ -9,10 +9,10 @@ export const ProtectedRoute = ({ requireWorkspace = true }) => {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0E0F12]">
+      <div className="flex min-h-screen items-center justify-center cloud-page">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0A66FF] border-t-transparent" />
-          <p className="text-xs text-zinc-400">Authenticating session...</p>
+          <p className="text-xs cloud-text-muted">Authenticating session...</p>
         </div>
       </div>
     );
@@ -24,7 +24,7 @@ export const ProtectedRoute = ({ requireWorkspace = true }) => {
 
   if (requireWorkspace && workspaceLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0E0F12]">
+      <div className="flex min-h-screen items-center justify-center cloud-page">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0A66FF] border-t-transparent" />
       </div>
     );

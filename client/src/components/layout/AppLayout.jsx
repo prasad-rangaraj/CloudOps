@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { CreateIncidentModal } from '../incidents/CreateIncidentModal';
+import { BrandLogo } from '../common/BrandLogo';
 import { Header } from './Header';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 
@@ -19,7 +20,7 @@ export const AppLayout = () => {
   const [createOpen, setCreateOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] dark:bg-[#0E0F12] text-zinc-900 dark:text-zinc-100 flex flex-col transition-colors">
+    <div className="min-h-screen cloud-page flex flex-col">
       <Header
         onOpenMobileNav={() => setMobileOpen(true)}
         onOpenCreateIncident={() => setCreateOpen(true)}
@@ -28,13 +29,16 @@ export const AppLayout = () => {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
-          <div className="relative z-10 w-72 bg-white dark:bg-[#17181C] border-r border-black/[0.08] dark:border-white/[0.08] p-5 flex flex-col gap-4">
+          <div
+            style={{ backgroundColor: 'var(--apple-card)', borderRight: '1px solid var(--apple-border)' }}
+            className="relative z-10 w-72 p-5 flex flex-col gap-4"
+          >
             <div className="flex items-center justify-between">
-              <span className="text-base font-semibold text-zinc-900 dark:text-white">CloudOps</span>
+              <BrandLogo variant="compact" />
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
-                className="rounded-full bg-[#F2F2F7] dark:bg-[#22242A] p-1.5 text-zinc-500 dark:text-zinc-400"
+                className="cloud-icon-btn h-8 w-8"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -46,13 +50,12 @@ export const AppLayout = () => {
                   key={item.to}
                   to={item.to}
                   onClick={() => setMobileOpen(false)}
-                  className={({ isActive }) =>
-                    `block rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
-                      isActive
-                        ? 'bg-[#0A66FF] text-white'
-                        : 'text-zinc-700 dark:text-zinc-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'
-                    }`
+                  style={({ isActive }) =>
+                    isActive
+                      ? { backgroundColor: '#0A66FF', color: '#ffffff' }
+                      : { color: 'var(--apple-text)' }
                   }
+                  className="block rounded-xl px-3.5 py-2.5 text-sm font-medium transition"
                 >
                   {item.label}
                 </NavLink>

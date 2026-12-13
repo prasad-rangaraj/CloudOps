@@ -220,8 +220,17 @@ export const updateIncident = async ({ incident, workspace, membership, user, up
   }
 
   const adminOnlyFields = ['title', 'description', 'priority', 'category', 'environment', 'assigneeId', 'dueDate'];
+  const isEngineerSelfClaim =
+    role === 'engineer' &&
+    !incident.assigneeId &&
+    updates.assigneeId &&
+    updates.assigneeId.toString() === user._id.toString();
+
   if (!isManager) {
-    const attemptedAdminFields = adminOnlyFields.filter((f) => updates[f] !== undefined);
+    const restrictedFields = isEngineerSelfClaim
+      ? adminOnlyFields.filter((f) => f !== 'assigneeId')
+      : adminOnlyFields;
+    const attemptedAdminFields = restrictedFields.filter((f) => updates[f] !== undefined);
     if (attemptedAdminFields.length > 0) {
       throw new ApiError(
         403,
@@ -229,10 +238,10 @@ export const updateIncident = async ({ incident, workspace, membership, user, up
         'FORBIDDEN'
       );
     }
-    if (!isAssignedEngineer) {
+    if (!isAssignedEngineer && !isEngineerSelfClaim) {
       throw new ApiError(
         403,
-        'Engineers can only update status and resolution for incidents assigned to or reported by them',
+        'Engineers can only claim unassigned incidents or update status and resolution for incidents assigned to or reported by them',
         'FORBIDDEN'
       );
     }

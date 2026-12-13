@@ -74,6 +74,7 @@ router.delete(
   requireRole('owner', 'admin'),
   workspaceController.removeMember
 );
+router.delete('/:id/leave', requireWorkspaceMember, workspaceController.leaveWorkspace);
 
 // Workspace-scoped Incidents
 router.post(
